@@ -28,7 +28,7 @@ function png(t) {
 for (const t of [192, 512]) writeFileSync(ici(`app/icone-${t}.png`), png(t));
 
 // La version du cache change dès qu'un fichier change
-const fichiers = ['index.html', 'style.css', 'app.js', 'calcul.js', 'fiches.js', 'langues.js', 'scan.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
+const fichiers = ['index.html', 'style.css', 'app.js', 'calcul.js', 'fiches.js', 'langues.js', 'scan.js', 'chiffres.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 const version = createHash('sha256').update(Buffer.concat(fichiers.map(f => readFileSync(ici(`app/${f}`))))).digest('hex').slice(0, 10);
 writeFileSync(ici('app/sw.js'), `// Généré par construire.mjs : mise en cache pour l'usage hors ligne
 const CACHE = 'ludokit-${version}';
@@ -44,7 +44,7 @@ self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r
 // Aperçu autonome : mêmes sources, sans manifeste ni service worker
 const sansModules = f => lire(f).replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const corps = lire('app/index.html').match(/<main>[\s\S]*<\/main>/)[0];
-const script = ['app/calcul.js', 'app/fiches.js', 'app/langues.js', 'app/scan.js', 'app/app.js'].map(sansModules).join('\n');
+const script = ['app/calcul.js', 'app/fiches.js', 'app/langues.js', 'app/chiffres.js', 'app/scan.js', 'app/app.js'].map(sansModules).join('\n');
 writeFileSync(ici('dist/apercu.html'), `<!DOCTYPE html>
 <html lang="fr">
 <head>
