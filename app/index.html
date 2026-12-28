@@ -2,31 +2,49 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LudoKit</title>
-<meta name="theme-color" content="#1f5f4a">
+<meta name="theme-color" content="#23265c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header><h1>LudoKit</h1><div id="langues" class="rangee" role="group"></div></header>
-  <nav id="jeux"></nav>
-  <section id="accessoires"></section>
-  <section>
-    <h2 data-t="joueurs"></h2>
-    <form id="ajout"><input id="nom" maxlength="14" autocomplete="off"><button data-t="ajouter"></button></form>
-    <ul id="joueurs"></ul>
+  <section id="ecran-jeux" class="ecran">
+    <header class="barre"><h1>LudoKit</h1><div id="langues" class="langues" role="group"></div></header>
+    <div class="contenu">
+      <h2 data-t="choisir"></h2>
+      <div id="reprise"></div>
+      <div id="liste-jeux" class="pile"></div>
+    </div>
   </section>
-  <section>
-    <h2 data-t="scores"></h2>
-    <div id="options"></div>
-    <div class="defile"><table id="grille"></table></div>
-    <p id="resultat" aria-live="polite"></p>
-    <button id="effacer" type="button" data-t="effacer"></button>
+
+  <section id="ecran-joueurs" class="ecran" hidden>
+    <header class="barre"><button type="button" class="retour">‹</button><h1 id="titre-joueurs"></h1></header>
+    <div class="contenu">
+      <h2 data-t="quiJoue"></h2>
+      <ul id="joueurs" class="pile"></ul>
+      <form id="ajout"><input id="nom" maxlength="14" autocomplete="off"><button class="plein" data-t="ajouter"></button></form>
+      <div id="profils"></div>
+    </div>
+    <footer class="pied"><button type="button" id="commencer" class="plein large" data-t="ouvrirFiche"></button></footer>
   </section>
-  <p id="note"></p>
+
+  <section id="ecran-partie" class="ecran" hidden>
+    <header class="barre"><button type="button" class="retour">‹</button><h1 id="titre-partie"></h1></header>
+    <div id="volets">
+      <div class="volet" id="volet-regles"><div id="regles"></div><p id="note"></p></div>
+      <div class="volet" id="volet-score">
+        <div id="options"></div>
+        <div class="feuille"><table id="grille"></table></div>
+        <p id="resultat" aria-live="polite"></p>
+        <button id="effacer" type="button" data-t="effacer"></button>
+      </div>
+      <div class="volet" id="volet-outils"></div>
+    </div>
+    <nav id="onglets"></nav>
+  </section>
 </main>
 <script type="module" src="app.js"></script>
 </body>

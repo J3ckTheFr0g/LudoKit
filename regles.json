@@ -1,0 +1,34 @@
+{
+  "yam": {
+    "fr": [
+      { "titre": "But", "texte": "Marquer le plus de points avec cinq dés, en remplissant les 13 cases de sa colonne." },
+      { "titre": "Un tour", "texte": "Jusqu'à trois lancers. Après chacun, gardez les dés voulus et relancez les autres. Inscrivez ensuite le résultat dans une case libre ; si rien ne convient, mettez 0 dans l'une d'elles." },
+      { "titre": "Partie haute", "texte": "As à six : additionnez les dés de la valeur choisie. À partir de 63 points sur ces six cases, bonus de 35." },
+      { "titre": "Partie basse", "texte": "Brelan, carré et chance : total des cinq dés. Full : 25. Petite suite (4 dés qui se suivent) : 30. Grande suite (5) : 40. Yam (5 dés identiques) : 50." },
+      { "titre": "Fin", "texte": "Quand toutes les cases sont remplies, le plus grand total l'emporte." }
+    ],
+    "en": [
+      { "titre": "Goal", "texte": "Score the most points with five dice by filling all 13 boxes of your column." },
+      { "titre": "A turn", "texte": "Up to three rolls. After each one, hold the dice you want and reroll the rest. Then write the result in an empty box; if nothing fits, enter 0 in one of them." },
+      { "titre": "Upper section", "texte": "Ones to sixes: add up the dice of that value. Reach 63 points across these six boxes to earn a 35 bonus." },
+      { "titre": "Lower section", "texte": "Three of a kind, four of a kind and chance: total of all five dice. Full house: 25. Small straight (4 in a row): 30. Large straight (5): 40. Five of a kind: 50." },
+      { "titre": "End", "texte": "When every box is filled, the highest total wins." }
+    ]
+  },
+  "color-words": {
+    "fr": [
+      { "titre": "But", "texte": "Placer des mots sur sa grille en mettant les bonnes lettres sur les bonnes couleurs. La partie dure 6 manches." },
+      { "titre": "Une manche", "texte": "Trois cartes Lettre sont posées sur les plateaux bleu, jaune et rouge, plus une carte Bonus. Retournez le sablier : tout le monde écrit un mot en même temps, en 90 secondes." },
+      { "titre": "Points", "texte": "Lettre du tirage sur une case de sa couleur : 2 points. Sur une autre couleur : 1 point. Case Départ : 1 point au plus. La carte Bonus réussie rapporte 2 à 4 points." },
+      { "titre": "Fin, grille A", "texte": "Les joueurs qui ont le moins de cases vides gagnent 5 points." },
+      { "titre": "Fin, grille B", "texte": "Compléter le premier une ligne ou une colonne donne son étoile, qui vaut 2 points en fin de partie." }
+    ],
+    "en": [
+      { "titre": "Goal", "texte": "Place words on your grid with the right letters on the right colours. A game lasts 6 rounds." },
+      { "titre": "A round", "texte": "Three letter cards go on the blue, yellow and red boards, plus one bonus card. Flip the timer: everyone writes a word at the same time, in 90 seconds." },
+      { "titre": "Points", "texte": "A drawn letter on a box of its colour: 2 points. On another colour: 1 point. Start box: 1 point at most. Meeting the bonus card earns 2 to 4 points." },
+      { "titre": "End, grid A", "texte": "Players with the fewest empty boxes earn 5 points." },
+      { "titre": "End, grid B", "texte": "Being first to complete a row or column earns its star, worth 2 points at the end." }
+    ]
+  }
+}

@@ -155,5 +155,51 @@
     {
       "type": "feuille_score"
     }
-  ]
+  ],
+  "resume": {
+    "fr": [
+      {
+        "titre": "But",
+        "texte": "Placer des mots sur sa grille en mettant les bonnes lettres sur les bonnes couleurs. La partie dure 6 manches."
+      },
+      {
+        "titre": "Une manche",
+        "texte": "Trois cartes Lettre sont posées sur les plateaux bleu, jaune et rouge, plus une carte Bonus. Retournez le sablier : tout le monde écrit un mot en même temps, en 90 secondes."
+      },
+      {
+        "titre": "Points",
+        "texte": "Lettre du tirage sur une case de sa couleur : 2 points. Sur une autre couleur : 1 point. Case Départ : 1 point au plus. La carte Bonus réussie rapporte 2 à 4 points."
+      },
+      {
+        "titre": "Fin, grille A",
+        "texte": "Les joueurs qui ont le moins de cases vides gagnent 5 points."
+      },
+      {
+        "titre": "Fin, grille B",
+        "texte": "Compléter le premier une ligne ou une colonne donne son étoile, qui vaut 2 points en fin de partie."
+      }
+    ],
+    "en": [
+      {
+        "titre": "Goal",
+        "texte": "Place words on your grid with the right letters on the right colours. A game lasts 6 rounds."
+      },
+      {
+        "titre": "A round",
+        "texte": "Three letter cards go on the blue, yellow and red boards, plus one bonus card. Flip the timer: everyone writes a word at the same time, in 90 seconds."
+      },
+      {
+        "titre": "Points",
+        "texte": "A drawn letter on a box of its colour: 2 points. On another colour: 1 point. Start box: 1 point at most. Meeting the bonus card earns 2 to 4 points."
+      },
+      {
+        "titre": "End, grid A",
+        "texte": "Players with the fewest empty boxes earn 5 points."
+      },
+      {
+        "titre": "End, grid B",
+        "texte": "Being first to complete a row or column earns its star, worth 2 points at the end."
+      }
+    ]
+  }
 }

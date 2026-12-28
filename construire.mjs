@@ -19,7 +19,7 @@ function png(t) {
   const lignes = Buffer.alloc(t * (1 + t * 3));
   for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) {
     const blanc = points.some(([a, b]) => Math.hypot(x / t - a, y / t - b) < .075);
-    lignes.set(blanc ? [255, 255, 255] : [31, 95, 74], y * (1 + t * 3) + 1 + x * 3);
+    lignes.set(blanc ? [255, 255, 255] : [35, 38, 92], y * (1 + t * 3) + 1 + x * 3);
   }
   const tete = Buffer.alloc(13);
   tete.writeUInt32BE(t, 0); tete.writeUInt32BE(t, 4); tete.set([8, 2], 8);
@@ -32,7 +32,7 @@ const fichiers = ['index.html', 'style.css', 'app.js', 'calcul.js', 'fiches.js',
 const version = createHash('sha256').update(Buffer.concat(fichiers.map(f => readFileSync(ici(`app/${f}`))))).digest('hex').slice(0, 10);
 writeFileSync(ici('app/sw.js'), `// Généré par construire.mjs : mise en cache pour l'usage hors ligne
 const CACHE = 'ludokit-${version}';
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', ...${JSON.stringify(fichiers)}])).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', ...${JSON.stringify(fichiers)}].map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('ludokit-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r ?? fetch(e.request))));
 `);
@@ -45,9 +45,9 @@ writeFileSync(ici('dist/apercu.html'), `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LudoKit</title>
-<meta name="claude:search" content="LudoKit : feuille de score bilingue français et anglais pour le Yam et Color Words, avec cinq dés à lancer et un sablier. On ajoute les joueurs, on saisit les points et les totaux se calculent seuls.">
+<meta name="claude:search" content="LudoKit : on choisit un jeu (Yam ou Color Words), on ajoute les joueurs, puis on glisse entre les règles, la feuille de score et les outils (dés, sablier, tirage du premier joueur). Bilingue français et anglais.">
 <style>
 ${lire('app/style.css')}</style>
 </head>

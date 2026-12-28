@@ -1,6 +1,7 @@
 # Format de fiche de jeu (version 2)
 
 Tout `libelle` est bilingue (`{ "fr": …, "en": … }`), ainsi que `affichage`, le nom montré à l'écran.
+`resume` (règles abrégées, rédigées pour l'application, depuis `regles.json`) est bilingue aussi.
 La génération les traduit à partir de `traductions.json`. Les valeurs relevées (noms, thèmes) restent dans la langue de leur source.
 
 Une fiche est un fichier JSON dans `fiches/`. Elle garde les valeurs brutes de chaque source ;

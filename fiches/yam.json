@@ -399,5 +399,51 @@
     {
       "type": "feuille_score"
     }
-  ]
+  ],
+  "resume": {
+    "fr": [
+      {
+        "titre": "But",
+        "texte": "Marquer le plus de points avec cinq dés, en remplissant les 13 cases de sa colonne."
+      },
+      {
+        "titre": "Un tour",
+        "texte": "Jusqu'à trois lancers. Après chacun, gardez les dés voulus et relancez les autres. Inscrivez ensuite le résultat dans une case libre ; si rien ne convient, mettez 0 dans l'une d'elles."
+      },
+      {
+        "titre": "Partie haute",
+        "texte": "As à six : additionnez les dés de la valeur choisie. À partir de 63 points sur ces six cases, bonus de 35."
+      },
+      {
+        "titre": "Partie basse",
+        "texte": "Brelan, carré et chance : total des cinq dés. Full : 25. Petite suite (4 dés qui se suivent) : 30. Grande suite (5) : 40. Yam (5 dés identiques) : 50."
+      },
+      {
+        "titre": "Fin",
+        "texte": "Quand toutes les cases sont remplies, le plus grand total l'emporte."
+      }
+    ],
+    "en": [
+      {
+        "titre": "Goal",
+        "texte": "Score the most points with five dice by filling all 13 boxes of your column."
+      },
+      {
+        "titre": "A turn",
+        "texte": "Up to three rolls. After each one, hold the dice you want and reroll the rest. Then write the result in an empty box; if nothing fits, enter 0 in one of them."
+      },
+      {
+        "titre": "Upper section",
+        "texte": "Ones to sixes: add up the dice of that value. Reach 63 points across these six boxes to earn a 35 bonus."
+      },
+      {
+        "titre": "Lower section",
+        "texte": "Three of a kind, four of a kind and chance: total of all five dice. Full house: 25. Small straight (4 in a row): 30. Large straight (5): 40. Five of a kind: 50."
+      },
+      {
+        "titre": "End",
+        "texte": "When every box is filled, the highest total wins."
+      }
+    ]
+  }
 }

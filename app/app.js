@@ -1,31 +1,167 @@
-// Écran de partie : accessoires et grille de score tirés des fiches
-import { calculs, classer, lancer } from './calcul.js';
+// Trois écrans : choix du jeu, joueurs, partie (volets règles, score et outils)
+import { calculs, classer, lancer, auHasard } from './calcul.js';
 import { fiches } from './fiches.js';
 import { langues } from './langues.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
-const FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const JEUX = ['yam', 'color-words'];
+const OUTILS = ['de', 'sablier', 'premier_joueur'];
+// Cases occupées par les points d'un dé, sur une grille de 3 sur 3
+const POINTS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
+
 const $ = id => document.getElementById(id);
 const el = (balise, props = {}, ...enfants) => {
   const n = Object.assign(document.createElement(balise), props);
   n.append(...enfants);
   return n;
 };
-const neuf = () => ({ langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], scores: { yam: {}, 'color-words': {} }, grilleCW: 'A',
+const bouton = (texte, action, props = {}) => {
+  const b = el('button', { type: 'button', ...props }, texte);
+  b.addEventListener('click', () => action(b));
+  return b;
+};
+const neuf = () => ({ langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [],
+  scores: { yam: {}, 'color-words': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
 let etat = neuf();
+let minuterie = null, finSablier = 0, restant = null, son = null, afficherSablier = () => {};
+let secousse = 'inactive', precedent = null, chocs = [], dernierJet = 0, recu = false, premier = null;
+let volet = 'score', profondeur = 0;
 
 // Texte de l'écran dans la langue choisie ; {cle} est remplacé par la valeur fournie
 const t = (cle, valeurs = {}) => langues[etat.langue][cle].replace(/\{(\w+)\}/g, (_, k) => valeurs[k]);
-// Libellé bilingue d'une fiche
 const lib = x => x[etat.langue];
-let minuterie = null, finSablier = 0, restant = null, son = null;
-
 const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ } };
-
 const fiche = () => fiches[etat.jeu];
 const accessoire = type => fiche().accessoires.find(a => a.type === type);
+const aDesOutils = () => fiche().accessoires.some(a => OUTILS.includes(a.type));
+
+// ---------- Navigation : l'adresse porte l'écran, le bouton retour du téléphone fonctionne ----------
+const ecranCourant = () => ['joueurs', 'partie'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
+const aller = nom => { profondeur++; location.hash = nom; };
+function reculer() {
+  if (profondeur > 0) { profondeur--; history.back(); }
+  else location.hash = ecranCourant() === 'partie' ? 'joueurs' : '';
+}
+
+function afficher() {
+  let ecran = ecranCourant();
+  if (ecran === 'partie' && !etat.joueurs.length) ecran = 'joueurs';
+  for (const nom of ['jeux', 'joueurs', 'partie']) $(`ecran-${nom}`).hidden = nom !== ecran;
+  if (ecran === 'jeux') delete document.body.dataset.jeu; else document.body.dataset.jeu = etat.jeu;
+  if (ecran !== 'partie') { arreterSablier(); restant = null; couperSecousse('inactive'); }
+  traduirePage();
+  if (ecran === 'jeux') dessinerJeux();
+  else if (ecran === 'joueurs') dessinerJoueurs();
+  else dessinerPartie();
+}
+
+function traduirePage() {
+  document.documentElement.lang = etat.langue;
+  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+  for (const n of document.querySelectorAll('.retour')) n.ariaLabel = t('retour');
+  $('nom').placeholder = t('prenom');
+  $('nom').ariaLabel = t('prenomJoueur');
+  $('langues').ariaLabel = t('langue');
+  $('langues').replaceChildren(...Object.keys(langues).map(code =>
+    bouton(code.toUpperCase(), () => { etat.langue = code; enregistrer(); afficher(); }, { lang: code, ariaPressed: String(etat.langue === code) })));
+}
+
+// ---------- Écran 1 : le jeu ----------
+const face = v => el('span', { className: 'face' }, ...POINTS[v - 1].map(p => {
+  const i = el('i');
+  i.style.gridArea = `${Math.ceil(p / 3)} / ${(p - 1) % 3 + 1}`;
+  return i;
+}));
+
+function embleme(id) {
+  const e = el('span', { className: 'embleme', ariaHidden: 'true' });
+  if (id === 'yam') e.append(face(5));
+  else e.append(...['#4aa3ff', '#ffd23f', '#ff5c5c'].map(c => { const i = el('i', { className: 'tuile' }); i.style.background = c; return i; }));
+  return e;
+}
+
+function choisirJeu(id) {
+  if (id !== etat.jeu) { restant = null; premier = null; }
+  etat.jeu = id; volet = 'score'; enregistrer(); aller('joueurs');
+}
+
+function dessinerJeux() {
+  $('liste-jeux').replaceChildren(...JEUX.map(id =>
+    bouton('', () => choisirJeu(id), { className: `boite ${id}` })).map((b, i) => {
+    const id = JEUX[i];
+    b.append(embleme(id), el('span', {}, el('strong', {}, lib(fiches[id].affichage)), el('span', {}, t(`resume_${id}`))));
+    return b;
+  }));
+  const commencee = etat.joueurs.length && Object.keys(etat.scores[etat.jeu]).length;
+  $('reprise').replaceChildren(...(commencee ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
+    () => { volet = 'score'; aller('partie'); }, { className: 'large' })] : []));
+}
+
+// ---------- Écran 2 : les joueurs et leurs profils ----------
+function ajouterJoueur(nom) {
+  // Noms réservés écartés : ils servent de clés dans les scores enregistrés
+  if (!nom || etat.joueurs.includes(nom) || nom in {} || etat.joueurs.length >= 6) return false;
+  etat.joueurs.push(nom); enregistrer(); dessinerJoueurs();
+  return true;
+}
+
+function dessinerJoueurs() {
+  $('titre-joueurs').textContent = lib(fiche().affichage);
+  $('joueurs').replaceChildren(...etat.joueurs.map(j => {
+    const connu = etat.profils.includes(j);
+    return el('li', {}, el('b', {}, j),
+      bouton(t(connu ? 'memorise' : 'memoriser'), () => {
+        etat.profils = connu ? etat.profils.filter(x => x !== j) : [...etat.profils, j];
+        enregistrer(); dessinerJoueurs();
+      }, { ariaPressed: String(connu), ariaLabel: t(connu ? 'oublier' : 'memoriserNom', { nom: j }) }),
+      bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
+        etat.joueurs = etat.joueurs.filter(x => x !== j);
+        for (const s of Object.values(etat.scores)) delete s[j];
+        enregistrer(); dessinerJoueurs();
+      }), { ariaLabel: t('retirer', { nom: j }) }));
+  }));
+  const libres = etat.profils.filter(p => !etat.joueurs.includes(p));
+  $('profils').replaceChildren(...(libres.length ? [el('h2', {}, t('profils')), ...libres.map(p => el('span', { className: 'profil' },
+    bouton(`+ ${p}`, () => ajouterJoueur(p), { ariaLabel: t('ajouterNom', { nom: p }) }),
+    bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
+      etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
+    }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
+  $('commencer').disabled = !etat.joueurs.length;
+}
+
+// ---------- Écran 3 : la partie ----------
+const volets = () => aDesOutils() ? ['regles', 'score', 'outils'] : ['regles', 'score'];
+
+function montrerVolet(nom, doux = true) {
+  volet = nom;
+  const zone = $('volets');
+  zone.scrollTo?.({ left: volets().indexOf(nom) * zone.clientWidth, behavior: doux ? 'smooth' : 'instant' });
+  majOnglets();
+}
+
+function majOnglets() {
+  for (const b of $('onglets').children) b.ariaCurrent = String(b.dataset.volet === volet);
+}
+
+function dessinerPartie() {
+  $('titre-partie').textContent = lib(fiche().affichage);
+  if (!volets().includes(volet)) volet = 'score';
+  // Sans outil, le volet disparaît : il n'y a plus rien à faire glisser de ce côté
+  $('volet-outils').hidden = !aDesOutils();
+  $('onglets').replaceChildren(...volets().map(nom => bouton(t(`volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
+  for (const b of $('onglets').children) b.dataset.volet = b.id.slice('onglet-'.length);
+  dessinerRegles();
+  dessinerGrille();
+  dessinerOutils();
+  montrerVolet(volet, false);
+}
+
+function dessinerRegles() {
+  $('regles').replaceChildren(...lib(fiche().resume).map(r => el('article', {}, el('h3', {}, r.titre), el('p', {}, r.texte))));
+  $('note').textContent = `${t(`note_${etat.jeu}`)} ${t('sansLien')}`;
+}
 
 // Catégories affichées : la grille A ou B de Color Words en masque une
 const categories = () => fiche().score.categories.filter(c =>
@@ -42,13 +178,14 @@ function saisiesPourCalcul() {
 }
 
 function majTotaux() {
-  if (!etat.joueurs.length) { $('resultat').textContent = t('commencer'); return; }
   const saisies = saisiesPourCalcul();
   const lignes = classer(fiche(), saisies);
   for (const l of lignes) {
     $(`total-${l.joueur}`).textContent = l.total;
-    for (const c of categories().filter(c => c.calcul === 'bonus_seuil'))
-      $(`${c.id}-${l.joueur}`).textContent = calculs.bonus_seuil(c, saisies[l.joueur]);
+    for (const c of categories().filter(c => c.calcul === 'bonus_seuil')) {
+      const somme = c.sur.reduce((n, x) => n + saisies[l.joueur][x], 0);
+      $(`${c.id}-${l.joueur}`).replaceChildren(String(calculs.bonus_seuil(c, saisies[l.joueur])), el('small', {}, `${somme}/${c.seuil}`));
+    }
   }
   // Les cases à cocher et les étoiles sont facultatives pour considérer la grille complète
   const obligatoires = categories().filter(c => c.calcul === 'points');
@@ -63,7 +200,7 @@ function noter(joueur, id, valeur) {
   const s = (etat.scores[etat.jeu][joueur] ??= {});
   if (valeur === null) delete s[id]; else s[id] = valeur;
   // Au Yam, inscrire une case termine le tour
-  if (etat.jeu === 'yam' && valeur !== null) { razDes(); dessinerAccessoires(); }
+  if (etat.jeu === 'yam' && valeur !== null) { razDes(); dessinerOutils(); }
   enregistrer(); majTotaux();
 }
 
@@ -85,59 +222,44 @@ function caseSaisie(c, joueur) {
   n.addEventListener('input', () => {
     const x = Number(n.value);
     const valide = n.value !== '' && Number.isInteger(x) && x >= 0 && x <= 99;
-    n.setAttribute('aria-invalid', String(n.value !== '' && !valide));
+    n.ariaInvalid = String(n.value !== '' && !valide);
     noter(joueur, c.id, valide ? x : null);
   });
   return n;
 }
 
 function dessinerGrille() {
-  const table = $('grille');
-  table.replaceChildren();
-  if (etat.joueurs.length) {
-    table.append(el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j))));
-    for (const c of categories())
-      table.append(el('tr', {}, el('th', {}, lib(c.libelle)), ...etat.joueurs.map((j, i) =>
-        el('td', {}, c.calcul === 'bonus_seuil' ? el('span', { id: `${c.id}-${i}` }) : caseSaisie(c, j)))));
-    table.append(el('tr', { className: 'total' }, el('th', {}, t('total')), ...etat.joueurs.map((_, i) => el('td', { id: `total-${i}` }))));
-  }
-  const options = $('options');
-  options.replaceChildren();
-  if (etat.jeu === 'color-words') {
-    options.className = 'rangee';
-    for (const g of ['A', 'B']) {
-      const b = el('button', { type: 'button', ariaPressed: String(etat.grilleCW === g) }, t('grille', { g }));
-      b.addEventListener('click', () => { etat.grilleCW = g; enregistrer(); dessinerGrille(); });
-      options.append(b);
-    }
-  }
+  $('grille').replaceChildren(
+    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
+    el('tbody', {},
+      ...categories().map(c => el('tr', { className: c.calcul === 'bonus_seuil' ? 'bonus' : '' }, el('th', {}, lib(c.libelle)),
+        ...etat.joueurs.map((j, i) => el('td', {}, c.calcul === 'bonus_seuil' ? el('span', { id: `${c.id}-${i}` }) : caseSaisie(c, j))))),
+      el('tr', { className: 'total' }, el('th', {}, t('total')), ...etat.joueurs.map((_, i) => el('td', { id: `total-${i}` })))));
+  $('options').className = 'rangee';
+  $('options').replaceChildren(...(etat.jeu !== 'color-words' ? [] : ['A', 'B'].map(g =>
+    bouton(t('grille', { g }), () => { etat.grilleCW = g; enregistrer(); dessinerGrille(); }, { ariaPressed: String(etat.grilleCW === g) }))));
   majTotaux();
 }
 
+// ---------- Outils ----------
 function razDes() { etat.des.gardes.fill(false); etat.des.lancers = 0; }
 
-function dessinerDes(zone, acc) {
+function outilDes() {
   const d = etat.des;
-  const des = d.valeurs.map((v, i) => {
-    const b = el('button', { type: 'button', className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers,
-      ariaLabel: t('de', { n: i + 1, v }) + (d.gardes[i] ? t('garde') : '') }, d.lancers ? FACES[v - 1] : '?');
-    b.addEventListener('click', () => { d.gardes[i] = !d.gardes[i]; enregistrer(); dessinerAccessoires(); });
-    return b;
-  });
-  const jet = el('button', { type: 'button', className: 'principal', disabled: d.lancers >= 3 },
-    d.lancers >= 3 ? t('plusDeLancer') : t('lancer', { n: d.lancers + 1 }));
-  jet.addEventListener('click', jeter);
-  const suite = el('button', { type: 'button' }, t('tourSuivant'));
-  suite.addEventListener('click', () => { razDes(); enregistrer(); dessinerAccessoires(); });
-  zone.append(el('h2', {}, t('des')), el('div', { className: 'des' }, ...des), el('div', { className: 'rangee' }, jet, suite),
+  const des = d.valeurs.map((v, i) => bouton('', () => { d.gardes[i] = !d.gardes[i]; enregistrer(); dessinerOutils(); },
+    { className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers, ariaLabel: t('de', { n: i + 1, v }) + (d.gardes[i] ? t('garde') : '') }));
+  des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(face(d.valeurs[i])); });
+  const zone = el('div', { className: 'outil' }, el('h2', {}, t('des')), el('div', { className: 'des' }, ...des),
+    el('div', { className: 'rangee' },
+      bouton(d.lancers >= 3 ? t('plusDeLancer') : t('lancer', { n: d.lancers + 1 }), jeter, { id: 'jet', className: 'plein', disabled: d.lancers >= 3 }),
+      bouton(t('tourSuivant'), () => { razDes(); enregistrer(); dessinerOutils(); })),
     el('p', {}, t('aideDes')));
   if (window.DeviceMotionEvent) {
-    const b = el('button', { type: 'button', ariaPressed: String(secousse === 'active') },
-      t(secousse === 'active' ? 'secousseActive' : 'secouer'));
-    b.addEventListener('click', basculerSecousse);
-    zone.append(b);
+    zone.append(el('p', {}, bouton(t(secousse === 'active' ? 'secousseActive' : 'secouer'), basculerSecousse,
+      { id: 'secousse', ariaPressed: String(secousse === 'active') })));
     if (secousse === 'indisponible') zone.append(el('p', { role: 'status' }, t('sansMouvement')));
   }
+  return zone;
 }
 
 // Un lancer, déclenché par le bouton ou par une secousse
@@ -146,10 +268,8 @@ function jeter() {
   if (!acc || d.lancers >= 3) return;
   const tirage = lancer(acc);
   d.valeurs = d.valeurs.map((v, i) => d.gardes[i] ? v : tirage[i]);
-  d.lancers++; enregistrer(); dessinerAccessoires();
+  d.lancers++; enregistrer(); dessinerOutils();
 }
-
-let secousse = 'inactive', precedent = null, chocs = [], dernierJet = 0, recu = false;
 
 // Deux variations brusques rapprochées font une secousse ; une pause évite les lancers en rafale
 function mouvement(e) {
@@ -159,32 +279,31 @@ function mouvement(e) {
   const p = precedent;
   precedent = { x: a.x, y: a.y, z: a.z };
   if (!p || Math.abs(a.x - p.x) + Math.abs(a.y - p.y) + Math.abs(a.z - p.z) < 22) return;
-  const t = Date.now();
-  chocs = [...chocs.filter(x => t - x < 500), t];
-  if (chocs.length < 2 || t - dernierJet < 1200) return;
-  chocs = []; dernierJet = t;
+  const maintenant = Date.now();
+  chocs = [...chocs.filter(x => maintenant - x < 500), maintenant];
+  if (chocs.length < 2 || maintenant - dernierJet < 1200 || volet !== 'outils') return;
+  chocs = []; dernierJet = maintenant;
   jeter();
 }
 
 function couperSecousse(motif) {
   removeEventListener('devicemotion', mouvement);
   secousse = motif; precedent = null; chocs = [];
-  dessinerAccessoires();
 }
 
 async function basculerSecousse() {
-  if (secousse === 'active') return couperSecousse('inactive');
+  if (secousse === 'active') { couperSecousse('inactive'); return dessinerOutils(); }
   try {
     // Dans une page Claude, l'autorisation passe d'abord par l'hôte, qui peut recharger la page
     if (window.claude?.use) await (await window.claude.use('permissions'))?.request(['motion']);
     // iOS demande en plus son propre accord
     if (DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted') throw new Error('refusé');
-  } catch { return couperSecousse('indisponible'); }
+  } catch { couperSecousse('indisponible'); return dessinerOutils(); }
   recu = false; secousse = 'active';
   addEventListener('devicemotion', mouvement);
-  dessinerAccessoires();
+  dessinerOutils();
   // Sans aucune mesure au bout d'une seconde et demie, le capteur est absent ou bloqué
-  setTimeout(() => { if (secousse === 'active' && !recu) couperSecousse('indisponible'); }, 1500);
+  setTimeout(() => { if (secousse === 'active' && !recu) { couperSecousse('indisponible'); dessinerOutils(); } }, 1500);
 }
 
 function biper() {
@@ -194,107 +313,85 @@ function biper() {
   o.frequency.value = 880; o.connect(son.destination); o.start(); o.stop(son.currentTime + .6);
 }
 
-function arreter() { clearInterval(minuterie); minuterie = null; }
+function arreterSablier() { clearInterval(minuterie); minuterie = null; }
 
-function dessinerSablier(zone, acc) {
+// Le temps se mesure sur l'horloge : il reste juste si l'écran passe en arrière-plan
+function battre() {
+  restant = Math.max(0, finSablier - Date.now());
+  if (!restant) { arreterSablier(); biper(); }
+  afficherSablier();
+}
+
+function outilSablier(acc) {
   const total = acc.secondes * 1000;
   restant ??= total;
-  const temps = el('div', { className: 'temps', role: 'timer' });
-  const barre = el('progress', { max: total });
-  const marche = el('button', { type: 'button', className: 'principal' });
-  const raz = el('button', { type: 'button' }, t('retourner'));
-  const afficher = () => {
+  const temps = el('div', { role: 'timer' });
+  const anneau = el('div', { className: 'anneau' }, temps);
+  const marche = bouton('', () => {
+    if (minuterie) { restant = Math.max(0, finSablier - Date.now()); arreterSablier(); }
+    else {
+      try { son ??= new AudioContext(); son.resume(); } catch { /* son indisponible */ }
+      finSablier = Date.now() + restant; minuterie = setInterval(battre, 200);
+    }
+    afficherSablier();
+  }, { id: 'marche', className: 'plein' });
+  afficherSablier = () => {
     const s = Math.ceil(restant / 1000);
     temps.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    temps.classList.toggle('fini', restant === 0);
-    barre.value = restant;
+    anneau.style.setProperty('--part', `${restant / total * 100}%`);
+    anneau.classList.toggle('fini', restant === 0);
     marche.textContent = t(minuterie ? 'pause' : 'demarrer');
     marche.disabled = restant === 0;
   };
-  // Le temps se mesure sur l'horloge : il reste juste si l'écran passe en arrière-plan
-  const battre = () => {
-    restant = Math.max(0, finSablier - Date.now());
-    if (!restant) { arreter(); biper(); }
-    afficher();
-  };
-  const demarrer = () => { finSablier = Date.now() + restant; minuterie = setInterval(battre, 200); };
-  marche.addEventListener('click', () => {
-    if (minuterie) { restant = Math.max(0, finSablier - Date.now()); arreter(); }
-    else { try { son ??= new AudioContext(); son.resume(); } catch { /* son indisponible */ } demarrer(); }
-    afficher();
-  });
-  raz.addEventListener('click', () => { arreter(); restant = total; afficher(); });
-  zone.append(el('h2', {}, t('sablier', { n: acc.secondes })), temps, barre, el('div', { className: 'rangee' }, marche, raz));
-  afficher();
+  afficherSablier();
+  return el('div', { className: 'outil' }, el('h2', {}, t('sablier', { n: acc.secondes })), anneau,
+    el('div', { className: 'rangee' }, marche, bouton(t('retourner'), () => { arreterSablier(); restant = total; afficherSablier(); })));
 }
 
-function dessinerAccessoires() {
-  const zone = $('accessoires');
-  zone.replaceChildren();
-  const de = accessoire('de'), sablier = accessoire('sablier');
-  if (de) dessinerDes(zone, de);
-  if (sablier) dessinerSablier(zone, sablier);
+function outilPremier() {
+  return el('div', { className: 'outil' }, el('h2', {}, t('premier')),
+    ...(etat.joueurs.includes(premier) ? [el('div', { className: 'tire', role: 'status' }, premier)] : []),
+    bouton(t('tirer'), () => { premier = etat.joueurs[auHasard(etat.joueurs.length)]; dessinerOutils(); }, { id: 'tirer' }));
 }
 
-function dessiner() {
-  const nav = $('jeux');
-  nav.replaceChildren(...['yam', 'color-words'].map(id => {
-    const nom = lib(fiches[id].affichage);
-    const b = el('button', { type: 'button', ariaPressed: String(etat.jeu === id) }, nom);
-    b.addEventListener('click', () => { arreter(); restant = null; etat.jeu = id; enregistrer(); dessiner(); });
-    return b;
-  }));
-  $('joueurs').replaceChildren(...etat.joueurs.map(j => {
-    const b = el('button', { type: 'button', ariaLabel: t('retirer', { nom: j }) }, `${j} ✕`);
-    b.addEventListener('click', () => confirmer(b, t('confirmerRetrait'), () => {
-      etat.joueurs = etat.joueurs.filter(x => x !== j);
-      for (const s of Object.values(etat.scores)) delete s[j];
-      enregistrer(); dessiner();
-    }));
-    return el('li', {}, b);
-  }));
-  $('note').textContent = `${t(`note_${etat.jeu}`)} ${t('sansLien')}`;
-  traduirePage();
-  dessinerAccessoires();
-  dessinerGrille();
-}
-
-// Textes fixes de la page et choix de la langue
-function traduirePage() {
-  document.documentElement.lang = etat.langue;
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
-  $('nom').placeholder = t('prenom');
-  $('nom').ariaLabel = t('prenomJoueur');
-  $('langues').ariaLabel = t('langue');
-  $('langues').replaceChildren(...Object.keys(langues).map(code => {
-    const b = el('button', { type: 'button', lang: code, ariaPressed: String(etat.langue === code) }, code.toUpperCase());
-    b.addEventListener('click', () => { etat.langue = code; enregistrer(); dessiner(); });
-    return b;
-  }));
+function dessinerOutils() {
+  const sablier = accessoire('sablier');
+  $('volet-outils').replaceChildren(
+    ...(accessoire('de') ? [outilDes()] : []),
+    ...(sablier ? [outilSablier(sablier)] : []),
+    ...(accessoire('premier_joueur') && etat.joueurs.length > 1 ? [outilPremier()] : []));
 }
 
 // Les boîtes de dialogue sont évitées : un second appui confirme
-function confirmer(bouton, question, action) {
-  if (bouton.dataset.arme) return action();
-  const texte = bouton.textContent;
-  bouton.dataset.arme = '1'; bouton.textContent = question;
-  setTimeout(() => { delete bouton.dataset.arme; bouton.textContent = texte; }, 3000);
+function confirmer(b, question, action) {
+  if (b.dataset.arme) { delete b.dataset.arme; return action(); }
+  const texte = b.textContent;
+  b.dataset.arme = '1'; b.textContent = question;
+  setTimeout(() => { delete b.dataset.arme; b.textContent = texte; }, 3000);
 }
 
+// ---------- Démarrage ----------
 $('ajout').addEventListener('submit', e => {
   e.preventDefault();
-  const nom = $('nom').value.trim();
-  // Noms réservés écartés : ils servent de clés dans les scores enregistrés
-  if (!nom || etat.joueurs.includes(nom) || nom in {} || etat.joueurs.length >= 6) return;
-  etat.joueurs.push(nom); $('nom').value = '';
-  enregistrer(); dessiner();
+  if (ajouterJoueur($('nom').value.trim())) $('nom').value = '';
 });
+$('commencer').addEventListener('click', () => { volet = 'score'; aller('partie'); });
+for (const b of document.querySelectorAll('.retour')) b.addEventListener('click', reculer);
 $('effacer').addEventListener('click', e => confirmer(e.currentTarget, t('confirmerEffacement'), () => {
-  etat.scores[etat.jeu] = {}; razDes(); enregistrer(); dessiner();
-  $('effacer').textContent = t('effacer'); delete $('effacer').dataset.arme;
+  etat.scores[etat.jeu] = {}; razDes(); enregistrer(); dessinerPartie();
+  $('effacer').textContent = t('effacer');
 }));
+// Le doigt fait défiler les volets : l'onglet actif suit
+$('volets').addEventListener('scroll', () => {
+  const zone = $('volets');
+  if (!zone.clientWidth) return;
+  const nom = volets()[Math.round(zone.scrollLeft / zone.clientWidth)];
+  if (nom && nom !== volet) { volet = nom; majOnglets(); }
+}, { passive: true });
+addEventListener('resize', () => { if (!$('ecran-partie').hidden && !document.activeElement?.matches('input, select')) montrerVolet(volet, false); });
+addEventListener('hashchange', afficher);
 
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE) ?? localStorage.getItem(ANCIENNE_CLE)) }; } catch { /* première visite */ }
-dessiner();
+afficher();
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
