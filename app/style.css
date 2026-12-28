@@ -1,0 +1,31 @@
+:root { --fond: #f4f1ea; --carte: #fff; --texte: #1d2421; --accent: #1f5f4a; --sur-accent: #fff; --trait: #d6d0c2; }
+@media (prefers-color-scheme: dark) { :root { --fond: #141a18; --carte: #1f2724; --texte: #e8ece9; --accent: #6cc4a3; --sur-accent: #0d1512; --trait: #3a4641; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.4 system-ui, sans-serif; }
+main { max-width: 40rem; margin: auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+h1 { font-size: 1.4rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+section { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: .75rem; margin-bottom: .75rem; }
+nav, form, .rangee { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+nav { margin-bottom: .75rem; }
+button, input, select { font: inherit; color: inherit; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; min-height: 2.75rem; padding: .4rem .7rem; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"], button.principal { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+#nom { flex: 1; min-width: 8rem; }
+ul { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; gap: .5rem; flex-wrap: wrap; }
+.des { display: flex; gap: .5rem; margin-bottom: .6rem; }
+.de { flex: 1; max-width: 4rem; aspect-ratio: 1; font-size: 2.6rem; line-height: 1; padding: 0; }
+.temps { font-size: 3.5rem; font-variant-numeric: tabular-nums; text-align: center; }
+.temps.fini { color: #d2452f; }
+progress { width: 100%; accent-color: var(--accent); margin-bottom: .6rem; }
+.defile { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--trait); padding: .25rem; text-align: center; }
+th:first-child { text-align: left; font-weight: 500; }
+td input[type=number], td select { width: 4.5rem; min-height: 2.5rem; padding: .2rem; text-align: center; }
+td input[type=checkbox] { width: 1.5rem; min-height: 1.5rem; }
+tr.total { font-size: 1.15rem; font-weight: 700; }
+#resultat { font-weight: 700; }
+#note { font-size: .85rem; opacity: .8; }

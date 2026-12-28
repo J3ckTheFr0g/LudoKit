@@ -1,0 +1,218 @@
+{
+  "format": 2,
+  "id": "7-wonders",
+  "identifiants": {
+    "wikidata": "Q17276",
+    "bgg": 68448
+  },
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "7 Wonders",
+          "ref": "https://www.wikidata.org/wiki/Q17276",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "7 Wonders",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q17276",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 2,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 7,
+          "ref": "https://www.wikidata.org/wiki/Q17276",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 7,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 30,
+          "ref": "https://www.wikidata.org/wiki/Q17276",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 40,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 10,
+          "ref": "https://www.wikidata.org/wiki/Q17276",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 10,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "themes": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "civilisation"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "mecaniques": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "développement",
+            "cartes"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=235332001",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "max",
+    "departage": "pieces",
+    "categories": [
+      {
+        "id": "militaire",
+        "libelle": {
+          "fr": "Conflits militaires",
+          "en": "Military conflicts"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "pieces",
+        "libelle": {
+          "fr": "Trésor (pièces)",
+          "en": "Treasury (coins)"
+        },
+        "calcul": "quotient",
+        "diviseur": 3
+      },
+      {
+        "id": "merveille",
+        "libelle": {
+          "fr": "Merveille",
+          "en": "Wonder"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "civils",
+        "libelle": {
+          "fr": "Bâtiments civils",
+          "en": "Civilian structures"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "science",
+        "libelle": {
+          "fr": "Sciences",
+          "en": "Science"
+        },
+        "calcul": "series",
+        "symboles": [
+          "compas",
+          "rouage",
+          "tablette"
+        ],
+        "bonus_serie": 7
+      },
+      {
+        "id": "commerce",
+        "libelle": {
+          "fr": "Bâtiments commerciaux",
+          "en": "Commercial structures"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "guildes",
+        "libelle": {
+          "fr": "Guildes",
+          "en": "Guilds"
+        },
+        "calcul": "points"
+      }
+    ]
+  },
+  "succes": [
+    {
+      "id": "savant",
+      "libelle": {
+        "fr": "Trois symboles scientifiques différents",
+        "en": "Three different science symbols"
+      },
+      "tous_au_moins_un": [
+        "compas",
+        "rouage",
+        "tablette"
+      ]
+    }
+  ],
+  "accessoires": [
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

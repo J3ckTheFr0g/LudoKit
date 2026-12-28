@@ -1,0 +1,215 @@
+{
+  "format": 2,
+  "id": "pandemie",
+  "identifiants": {
+    "wikidata": "Q531592",
+    "bgg": 30549
+  },
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "Pandémie",
+          "ref": "https://www.wikidata.org/wiki/Q531592",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "Pandémic",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q531592",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 2,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 4,
+          "ref": "https://www.wikidata.org/wiki/Q531592",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 4,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": 45,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 8,
+          "ref": "https://www.wikidata.org/wiki/Q531592",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 10,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "themes": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "santé"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "mecaniques": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "coopératif"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=242264213",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "cooperatif",
+    "difficultes": [
+      {
+        "id": "initiation",
+        "epidemies": 4
+      },
+      {
+        "id": "normal",
+        "epidemies": 5
+      },
+      {
+        "id": "heroique",
+        "epidemies": 6
+      }
+    ],
+    "victoires": [
+      {
+        "id": "remede_bleu",
+        "libelle": {
+          "fr": "Remède bleu trouvé",
+          "en": "Blue cure found"
+        }
+      },
+      {
+        "id": "remede_jaune",
+        "libelle": {
+          "fr": "Remède jaune trouvé",
+          "en": "Yellow cure found"
+        }
+      },
+      {
+        "id": "remede_noir",
+        "libelle": {
+          "fr": "Remède noir trouvé",
+          "en": "Black cure found"
+        }
+      },
+      {
+        "id": "remede_rouge",
+        "libelle": {
+          "fr": "Remède rouge trouvé",
+          "en": "Red cure found"
+        }
+      }
+    ],
+    "defaites": [
+      {
+        "id": "eclosions",
+        "libelle": {
+          "fr": "8e éclosion",
+          "en": "8th outbreak"
+        }
+      },
+      {
+        "id": "cubes",
+        "libelle": {
+          "fr": "Plus de cubes d'une couleur",
+          "en": "No cubes left of one colour"
+        }
+      },
+      {
+        "id": "cartes",
+        "libelle": {
+          "fr": "Pioche Joueur épuisée",
+          "en": "Player deck empty"
+        }
+      }
+    ]
+  },
+  "succes": [
+    {
+      "id": "heros",
+      "libelle": {
+        "fr": "Victoire en difficulté héroïque",
+        "en": "Win on heroic difficulty"
+      },
+      "victoire_en": "heroique"
+    }
+  ],
+  "accessoires": [
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "compteur",
+      "libelle": {
+        "fr": "Éclosions",
+        "en": "Outbreaks"
+      },
+      "max": 8
+    },
+    {
+      "type": "feuille_cooperative"
+    }
+  ]
+}

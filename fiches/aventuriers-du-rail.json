@@ -1,0 +1,172 @@
+{
+  "format": 2,
+  "id": "aventuriers-du-rail",
+  "identifiants": {
+    "wikidata": "Q228308",
+    "bgg": 9209
+  },
+  "edition": "jeu de base (États-Unis)",
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "Les Aventuriers du Rail",
+          "ref": "https://www.wikidata.org/wiki/Q228308",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "Les Aventuriers du Rail",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q228308",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 2,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 5,
+          "ref": "https://www.wikidata.org/wiki/Q228308",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 5,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 30,
+          "ref": "https://www.wikidata.org/wiki/Q228308",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 45,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 8,
+          "ref": "https://www.wikidata.org/wiki/Q228308",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 8,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "themes": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "chemin de fer",
+            "États-Unis"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241916865",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "max",
+    "departage": "nb_billets_reussis",
+    "categories": [
+      {
+        "id": "routes",
+        "libelle": {
+          "fr": "Routes par longueur",
+          "en": "Routes by length"
+        },
+        "calcul": "bareme",
+        "points": {
+          "1": 1,
+          "2": 2,
+          "3": 4,
+          "4": 7,
+          "5": 10,
+          "6": 15
+        }
+      },
+      {
+        "id": "billets_reussis",
+        "libelle": {
+          "fr": "Total des billets réussis",
+          "en": "Completed tickets total"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "billets_rates",
+        "libelle": {
+          "fr": "Total des billets ratés",
+          "en": "Failed tickets total"
+        },
+        "calcul": "multiple",
+        "facteur": -1
+      },
+      {
+        "id": "plus_long",
+        "libelle": {
+          "fr": "Chemin le plus long (1 si obtenu)",
+          "en": "Longest path (1 if earned)"
+        },
+        "calcul": "multiple",
+        "facteur": 10
+      }
+    ]
+  },
+  "succes": [],
+  "accessoires": [
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

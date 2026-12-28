@@ -1,0 +1,2 @@
+{ "name": "ludokit", "private": true, "type": "module",
+  "scripts": { "construire": "node generer.mjs && node construire.mjs", "test": "node --test" } }

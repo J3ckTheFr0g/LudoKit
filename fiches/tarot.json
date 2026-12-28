@@ -1,0 +1,125 @@
+{
+  "format": 2,
+  "id": "tarot",
+  "identifiants": {
+    "wikidata": "Q194468",
+    "bgg": 4505
+  },
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "tarot",
+          "ref": "https://www.wikidata.org/wiki/Q194468",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "Tarot français",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241606769",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 3,
+          "ref": "https://www.wikidata.org/wiki/Q194468",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 3,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241606769",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 5,
+          "ref": "https://www.wikidata.org/wiki/Q194468",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 5,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241606769",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": 12,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241606769",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "mecaniques": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "levées",
+            "équipes"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241606769",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "donne",
+    "seuils": [
+      56,
+      51,
+      41,
+      36
+    ],
+    "base": 25,
+    "multiplicateurs": {
+      "petite": 1,
+      "garde": 2,
+      "garde_sans": 4,
+      "garde_contre": 6
+    },
+    "petit_au_bout": 10,
+    "poignees": {
+      "simple": 20,
+      "double": 30,
+      "triple": 40
+    },
+    "non_gere": [
+      "chelem",
+      "demi-points"
+    ]
+  },
+  "succes": [],
+  "accessoires": [
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "seuil_arret": 4,
+  "seuil_a_verifier": 3,
+  "sources": {
+    "joueur":    { "libelle": "Fiche validée par un joueur", "actif": true,  "licence": "propre",       "groupe": "joueur",    "notes": { "identite": 5, "pratique": 5, "theme": 5, "regles": 5 } },
+    "livret":    { "libelle": "Livret fourni par le joueur", "actif": true,  "licence": "usage privé",  "groupe": "livret",    "notes": { "identite": 4, "pratique": 5, "theme": 2, "regles": 5 } },
+    "bgg":       { "libelle": "BoardGameGeek", "actif": false, "motif": "jeton à demander", "licence": "non commerciale", "groupe": "bgg", "notes": { "identite": 4, "pratique": 4, "theme": 5 } },
+    "bgdb":      { "libelle": "The Board Game Database", "actif": false, "motif": "requête directe vers le site bloquée (Cloudflare) depuis l'atelier", "licence": "CC BY-NC 4.0", "groupe": "wikimedia", "notes": { "identite": 3, "pratique": 3, "theme": 4 } },
+    "wikidata":  { "libelle": "Wikidata", "actif": true, "licence": "CC0",          "groupe": "wikimedia", "notes": { "identite": 4, "pratique": 2, "theme": 2 } },
+    "wikipedia": { "libelle": "Wikipédia FR", "actif": true, "licence": "CC BY-SA 4.0", "groupe": "wikimedia", "notes": { "identite": 3, "pratique": 2, "theme": 3, "regles": 2 } },
+    "web":       { "libelle": "Sites tiers (boutiques, résumés de règles)", "actif": true, "licence": "faits seuls, aucun texte repris", "groupe": "web", "notes": { "identite": 2, "pratique": 2, "theme": 2, "regles": 2 } },
+    "ia":        { "libelle": "Mémoire d'une IA, sans livret", "actif": true, "licence": "à vérifier", "groupe": "ia", "notes": { "identite": 2, "pratique": 2, "theme": 2, "regles": 2 } }
+  }
+}

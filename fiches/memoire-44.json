@@ -1,0 +1,122 @@
+{
+  "format": 2,
+  "id": "memoire-44",
+  "identifiants": {
+    "wikidata": "Q753747",
+    "bgg": 10630
+  },
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "Mémoire 44",
+          "ref": "https://www.wikidata.org/wiki/Q753747",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "Mémoire 44",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=241361525",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q753747",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q753747",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 30,
+          "ref": "https://www.wikidata.org/wiki/Q753747",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 8,
+          "ref": "https://www.wikidata.org/wiki/Q753747",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "max",
+    "categories": [
+      {
+        "id": "aller",
+        "libelle": {
+          "fr": "Médailles, match aller",
+          "en": "Medals, first game"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "retour",
+        "libelle": {
+          "fr": "Médailles, match retour",
+          "en": "Medals, return game"
+        },
+        "calcul": "points"
+      }
+    ],
+    "fin": {
+      "objectif": "médailles fixées par le scénario"
+    }
+  },
+  "succes": [],
+  "accessoires": [
+    {
+      "type": "de",
+      "libelle": {
+        "fr": "Dés de combat (nombre variable)",
+        "en": "Battle dice (number varies)"
+      },
+      "quantite": 4,
+      "faces": [
+        "infanterie",
+        "infanterie",
+        "blindé",
+        "grenade",
+        "étoile",
+        "drapeau"
+      ]
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

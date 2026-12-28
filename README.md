@@ -1,0 +1,17 @@
+# LudoKit
+
+Application personnelle et non commerciale : feuille de score et accessoires pour jeux de société,
+à partir de fiches de jeu. Sans lien avec les auteurs ni les éditeurs des jeux cités.
+
+- `app/` : application installable (Yam et Color Words), publiée par la branche `gh-pages`
+- `fiches/`, `sources.json` : fiches de jeu et notes des sources (voir `FORMAT.md`)
+
+Langues : français et anglais. Textes de l'écran dans `app/langues.js`, libellés des fiches dans `traductions.json`.
+
+Commandes : `npm run construire`, puis `npm test`.
+
+Mise en ligne après un changement : valider, puis
+`git push origin main && git subtree split --prefix app -b gh-pages && git push origin gh-pages`
+
+Les valeurs issues de Wikipédia sont sous CC BY-SA 4.0 (article indiqué par le champ `ref` de chaque valeur).
+Les valeurs issues de Wikidata sont sous CC0.

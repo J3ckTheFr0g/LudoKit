@@ -1,0 +1,121 @@
+{
+  "format": 2,
+  "id": "catan-duel",
+  "identifiants": {},
+  "edition": "Catane – Le Duel (2010), à distinguer du jeu de cartes de 1996",
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "ia",
+          "valeur": "Catane – Le Duel",
+          "ref": null,
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "ia",
+          "valeur": 2,
+          "ref": null,
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "ia",
+          "valeur": 2,
+          "ref": null,
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "ia",
+    "ref": null
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "max",
+    "fin": {
+      "points_pour_gagner": 12,
+      "partie_initiation": 7
+    },
+    "categories": [
+      {
+        "id": "colonies",
+        "libelle": {
+          "fr": "Colonies",
+          "en": "Settlements"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "villes",
+        "libelle": {
+          "fr": "Nombre de villes",
+          "en": "Number of cities"
+        },
+        "calcul": "multiple",
+        "facteur": 2
+      },
+      {
+        "id": "cartes",
+        "libelle": {
+          "fr": "Points des cartes",
+          "en": "Card points"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "commerce",
+        "libelle": {
+          "fr": "Avantage commercial (0 ou 1)",
+          "en": "Trade advantage (0 or 1)"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "force",
+        "libelle": {
+          "fr": "Avantage de force (0 ou 1)",
+          "en": "Strength advantage (0 or 1)"
+        },
+        "calcul": "points"
+      }
+    ]
+  },
+  "succes": [],
+  "accessoires": [
+    {
+      "type": "de",
+      "libelle": {
+        "fr": "Dé de production",
+        "en": "Production die"
+      },
+      "quantite": 1,
+      "faces": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

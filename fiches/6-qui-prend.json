@@ -1,0 +1,150 @@
+{
+  "format": 2,
+  "id": "6-qui-prend",
+  "identifiants": {
+    "wikidata": "Q258972",
+    "bgg": 432
+  },
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": "6 qui prend !",
+          "ref": "https://www.wikidata.org/wiki/Q258972",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": "6 qui prend !",
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 2,
+          "ref": "https://www.wikidata.org/wiki/Q258972",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 2,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikidata",
+          "valeur": 10,
+          "ref": "https://www.wikidata.org/wiki/Q258972",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "wikipedia",
+          "valeur": 10,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": 45,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": 10,
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "themes": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "bœuf"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "mecaniques": {
+      "type": "theme",
+      "candidats": [
+        {
+          "source": "wikipedia",
+          "valeur": [
+            "choix simultané"
+          ],
+          "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "wikipedia",
+    "ref": "https://fr.wikipedia.org/w/index.php?oldid=233155114"
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "min",
+    "manches": true,
+    "fin": {
+      "total_depasse": 66
+    },
+    "categories": [
+      {
+        "id": "tetes",
+        "libelle": {
+          "fr": "Têtes de bœuf ramassées",
+          "en": "Bull heads collected"
+        },
+        "calcul": "points"
+      }
+    ]
+  },
+  "succes": [
+    {
+      "id": "manche_vierge",
+      "libelle": {
+        "fr": "Manche sans une tête",
+        "en": "Round without a single bull head"
+      },
+      "categorie": "tetes",
+      "egal": 0
+    }
+  ],
+  "accessoires": [
+    {
+      "type": "premier_joueur"
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}

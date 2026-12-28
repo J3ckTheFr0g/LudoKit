@@ -1,0 +1,159 @@
+{
+  "format": 2,
+  "id": "color-words",
+  "affichage": {
+    "fr": "Color Words",
+    "en": "Color Words"
+  },
+  "identifiants": {},
+  "edition": "Bankiiiz, 2025",
+  "champs": {
+    "nom": {
+      "type": "identite",
+      "candidats": [
+        {
+          "source": "web",
+          "valeur": "Color Words",
+          "ref": "https://www.regles-du-jeu.net/regles-de-color-words/",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "web",
+          "valeur": 1,
+          "ref": "https://www.regles-du-jeu.net/regles-de-color-words/",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "joueurs_max": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "web",
+          "valeur": 6,
+          "ref": "https://www.regles-du-jeu.net/regles-de-color-words/",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "duree_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "web",
+          "valeur": 20,
+          "ref": "https://www.regles-du-jeu.net/regles-de-color-words/",
+          "date": "2026-12-28"
+        }
+      ]
+    },
+    "age_min": {
+      "type": "pratique",
+      "candidats": [
+        {
+          "source": "web",
+          "valeur": 8,
+          "ref": "https://www.regles-du-jeu.net/regles-de-color-words/",
+          "date": "2026-12-28"
+        },
+        {
+          "source": "web",
+          "valeur": 10,
+          "ref": "https://www.ludum.fr/jeux-d-ambiance-en-famille/color-words-9529",
+          "date": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "regles": {
+    "source": "web",
+    "ref": "https://www.regles-du-jeu.net/regles-de-color-words/"
+  },
+  "score": {
+    "mode": "competitif",
+    "victoire": "max",
+    "categories": [
+      {
+        "id": "manche_1",
+        "libelle": {
+          "fr": "Manche 1",
+          "en": "Round 1"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "manche_2",
+        "libelle": {
+          "fr": "Manche 2",
+          "en": "Round 2"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "manche_3",
+        "libelle": {
+          "fr": "Manche 3",
+          "en": "Round 3"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "manche_4",
+        "libelle": {
+          "fr": "Manche 4",
+          "en": "Round 4"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "manche_5",
+        "libelle": {
+          "fr": "Manche 5",
+          "en": "Round 5"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "manche_6",
+        "libelle": {
+          "fr": "Manche 6",
+          "en": "Round 6"
+        },
+        "calcul": "points"
+      },
+      {
+        "id": "cases",
+        "libelle": {
+          "fr": "Grille A : moins de cases vides (1 si oui)",
+          "en": "Grid A: fewest empty boxes (1 if yes)"
+        },
+        "calcul": "multiple",
+        "facteur": 5
+      },
+      {
+        "id": "etoiles",
+        "libelle": {
+          "fr": "Grille B : étoiles entourées",
+          "en": "Grid B: circled stars"
+        },
+        "calcul": "multiple",
+        "facteur": 2
+      }
+    ]
+  },
+  "succes": [],
+  "accessoires": [
+    {
+      "type": "sablier",
+      "secondes": 90
+    },
+    {
+      "type": "feuille_score"
+    }
+  ]
+}
