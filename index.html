@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LudoKit</title>
+<meta name="theme-color" content="#1f5f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><h1>LudoKit</h1><div id="langues" class="rangee" role="group"></div></header>
+  <nav id="jeux"></nav>
+  <section id="accessoires"></section>
+  <section>
+    <h2 data-t="joueurs"></h2>
+    <form id="ajout"><input id="nom" maxlength="14" autocomplete="off"><button data-t="ajouter"></button></form>
+    <ul id="joueurs"></ul>
+  </section>
+  <section>
+    <h2 data-t="scores"></h2>
+    <div id="options"></div>
+    <div class="defile"><table id="grille"></table></div>
+    <p id="resultat" aria-live="polite"></p>
+    <button id="effacer" type="button" data-t="effacer"></button>
+  </section>
+  <p id="note"></p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
