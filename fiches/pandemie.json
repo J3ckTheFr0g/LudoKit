@@ -211,5 +211,10 @@
     {
       "type": "feuille_cooperative"
     }
+  ],
+  "couleurs": [
+    "#b45744",
+    "#96bbb6",
+    "#2a3435"
   ]
 }

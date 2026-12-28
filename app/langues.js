@@ -15,6 +15,11 @@ export const langues = {
     ouvrirFiche: 'Ouvrir la feuille de score', memoriser: 'Mémoriser', memorise: 'Mémorisé ✓', memoriserNom: 'Mémoriser {nom}', oublier: 'Oublier {nom}',
     profils: 'Joueurs mémorisés', ajouterNom: 'Ajouter {nom}', volet_regles: 'Règles', volet_score: 'Score', volet_outils: 'Outils',
     premier: 'Qui commence ?', tirer: 'Tirer au sort', resume_yam: '5 dés, 13 cases à remplir', 'resume_color-words': 'Des mots, des couleurs, un sablier',
+    manche: 'Manche {n}', mancheEnCours: 'Manche {n} en cours. La partie s’arrête au-delà de {seuil} points.', tropDeJoueurs: '{jeu} : de {min} à {max} joueurs.',
+    volet_scan: 'Cartes', scan: 'Compter les têtes de bœuf', pourQui: 'Cartes de', photo: 'Photographier les cartes', lecture: 'Lecture en cours…',
+    scanAbsent: 'La lecture de photo n’est pas disponible ici : saisissez les numéros.', rienLu: 'Aucun numéro lu. Reprenez la photo de plus près, ou saisissez les numéros.',
+    aVerifier: 'Vérifiez la liste : touchez un numéro pour le retirer.', numero: 'Numéro', ajouterCarte: 'Ajouter la carte', bilan: '{cartes} carte(s), {tetes} tête(s) de bœuf',
+    inscrire: 'Inscrire à la manche {n}', inscrit: '{tetes} inscrit à la manche {n} pour {nom}.', 'resume_6-qui-prend': 'Des cartes, des rangées, des têtes de bœuf', 'note_6-qui-prend': 'Résumé rédigé pour l’application : la règle de la boîte fait foi.',
     langue: 'Langue', sansLien: 'Application personnelle, sans lien avec les éditeurs.',
     note_yam: 'Barème le plus courant, à comparer à vos habitudes.',
     'note_color-words': 'Barème tiré d’un résumé de règles non officiel : vérifiez avec la règle de la boîte. Mode solo non géré.'
@@ -34,6 +39,11 @@ export const langues = {
     ouvrirFiche: 'Open the score sheet', memoriser: 'Save', memorise: 'Saved ✓', memoriserNom: 'Save {nom}', oublier: 'Forget {nom}',
     profils: 'Saved players', ajouterNom: 'Add {nom}', volet_regles: 'Rules', volet_score: 'Score', volet_outils: 'Tools',
     premier: 'Who goes first?', tirer: 'Draw at random', resume_yam: '5 dice, 13 boxes to fill', 'resume_color-words': 'Words, colours and a timer',
+    manche: 'Round {n}', mancheEnCours: 'Round {n} in progress. The game ends above {seuil} points.', tropDeJoueurs: '{jeu}: {min} to {max} players.',
+    volet_scan: 'Cards', scan: 'Count bull heads', pourQui: 'Cards of', photo: 'Take a photo of the cards', lecture: 'Reading…',
+    scanAbsent: 'Photo reading is not available here: type the numbers.', rienLu: 'No number read. Take a closer photo, or type the numbers.',
+    aVerifier: 'Check the list: tap a number to remove it.', numero: 'Number', ajouterCarte: 'Add card', bilan: '{cartes} card(s), {tetes} bull head(s)',
+    inscrire: 'Write into round {n}', inscrit: '{tetes} written into round {n} for {nom}.', 'resume_6-qui-prend': 'Cards, rows and bull heads', 'note_6-qui-prend': 'Summary written for this app: the rules in the box prevail.',
     langue: 'Language', sansLien: 'Personal app, not affiliated with any publisher.',
     note_yam: 'Most common scoring, check it against your house rules.',
     'note_color-words': 'Scoring taken from an unofficial rules summary: check the rules in the box. Solo mode not supported. The game is played with French components.'

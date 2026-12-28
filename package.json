@@ -1,2 +1,1 @@
-{ "name": "ludokit", "private": true, "type": "module",
-  "scripts": { "construire": "node generer.mjs && node construire.mjs", "test": "node --test" } }
+{"name":"ludokit","private":true,"type":"module","scripts":{"construire":"node generer.mjs && node construire.mjs","test":"node --test"},"devDependencies":{"@tesseract.js-data/eng":"^1.0.0","jpeg-js":"^0.4.4","pngjs":"^7.0.0","tesseract.js":"^6.0.1","tesseract.js-core":"^6.1.2"}}

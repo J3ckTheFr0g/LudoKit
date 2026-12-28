@@ -24,3 +24,9 @@ Pas encore exécutés par le moteur : `manches`, `fin`, `succes`, `accessoires`,
 Les valeurs issues de Wikipédia sont sous CC BY-SA 4.0 (attribution par le champ `ref`).
 
 Commandes : `node generer.mjs`, puis `node --test`.
+
+## Ajouts
+
+- `couleurs` : trois couleurs par jeu, lues dans `couleurs.json` (modifiable à la main). `node outils/couleurs.mjs boite.jpg` en propose à partir d'une image.
+- `joueurs` : `min` et `max`. `score.manches` : une ligne par manche, fin au-delà de `fin.total_depasse`.
+- Accessoire `scan` : lecture des numéros de cartes (`max`), avec Tesseract embarqué dans `app/vendor/` (licence Apache 2.0).

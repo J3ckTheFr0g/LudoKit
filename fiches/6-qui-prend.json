@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "6-qui-prend",
+  "affichage": {
+    "fr": "6 qui prend !",
+    "en": "6 nimmt!"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 10
+  },
   "identifiants": {
     "wikidata": "Q258972",
     "bgg": 432
@@ -141,10 +149,62 @@
   ],
   "accessoires": [
     {
-      "type": "premier_joueur"
+      "type": "scan",
+      "max": 104
     },
     {
       "type": "feuille_score"
     }
+  ],
+  "resume": {
+    "fr": [
+      {
+        "titre": "But",
+        "texte": "Ramasser le moins de têtes de bœuf possible."
+      },
+      {
+        "titre": "Une manche",
+        "texte": "Chacun reçoit 10 cartes et 4 cartes ouvrent les rangées. Tous choisissent une carte en secret, puis les retournent ensemble. On les place de la plus petite à la plus grande."
+      },
+      {
+        "titre": "Placement",
+        "texte": "Une carte rejoint la rangée dont la dernière carte est inférieure et la plus proche. La 6e carte d’une rangée fait ramasser les 5 autres. Une carte trop petite pour toutes les rangées oblige à en ramasser une au choix."
+      },
+      {
+        "titre": "Têtes de bœuf",
+        "texte": "55 : 7 têtes. Multiples de 11 : 5. Numéros finissant par 0 : 3. Par 5 : 2. Les autres : 1."
+      },
+      {
+        "titre": "Fin",
+        "texte": "Dès qu’un joueur dépasse 66 points, la partie s’arrête à la fin de la manche. Le plus petit total gagne."
+      }
+    ],
+    "en": [
+      {
+        "titre": "Goal",
+        "texte": "Collect as few bull heads as possible."
+      },
+      {
+        "titre": "A round",
+        "texte": "Everyone gets 10 cards and 4 cards start the rows. All players pick one card in secret and reveal together. Cards are placed from lowest to highest."
+      },
+      {
+        "titre": "Placing",
+        "texte": "A card joins the row whose last card is lower and closest. The 6th card of a row takes the other 5. A card too low for every row forces you to take a row of your choice."
+      },
+      {
+        "titre": "Bull heads",
+        "texte": "55: 7 heads. Multiples of 11: 5. Numbers ending in 0: 3. Ending in 5: 2. All others: 1."
+      },
+      {
+        "titre": "End",
+        "texte": "As soon as someone goes over 66 points, the game stops at the end of the round. The lowest total wins."
+      }
+    ]
+  },
+  "couleurs": [
+    "#d84830",
+    "#3d4b92",
+    "#fcfbfa"
   ]
 }

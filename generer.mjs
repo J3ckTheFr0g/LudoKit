@@ -12,13 +12,16 @@ const wd = (valeur, ref) => ({ source: 'wikidata', valeur, ref, date });
 const wp = (valeur, ref) => ({ source: 'wikipedia', valeur, ref, date });
 const champ = (type, ...candidats) => ({ type, candidats: candidats.filter(c => c.valeur !== null) });
 const resumes = JSON.parse(readFileSync(new URL('./regles.json', import.meta.url), 'utf8'));
-const ecrire = (id, f) => writeFileSync(new URL(`./fiches/${id}.json`, import.meta.url), JSON.stringify({ format: 2, id, ...f, resume: resumes[id] }, bilingue, 2) + '\n');
+const couleurs = JSON.parse(readFileSync(new URL('./couleurs.json', import.meta.url), 'utf8'));
+const ecrire = (id, f) => writeFileSync(new URL(`./fiches/${id}.json`, import.meta.url), JSON.stringify({ format: 2, id, ...f, resume: resumes[id], couleurs: couleurs[id] }, bilingue, 2) + '\n');
 const points = (id, libelle) => ({ id, libelle, calcul: 'points' });
 const base = [{ type: 'premier_joueur' }, { type: 'feuille_score' }];
 const W = 'https://www.wikidata.org/wiki/', P = 'https://fr.wikipedia.org/w/index.php?oldid=';
 
 let q = W + 'Q258972', a = P + '233155114';
 ecrire('6-qui-prend', {
+  affichage: { fr: '6 qui prend !', en: '6 nimmt!' },
+  joueurs: { min: 2, max: 10 },
   identifiants: { wikidata: 'Q258972', bgg: 432 },
   champs: {
     nom: champ('identite', wd('6 qui prend !', q), wp('6 qui prend !', a)),
@@ -35,7 +38,7 @@ ecrire('6-qui-prend', {
   succes: [
     { id: 'manche_vierge', libelle: 'Manche sans une tête', categorie: 'tetes', egal: 0 }
   ],
-  accessoires: base
+  accessoires: [{ type: 'scan', max: 104 }, { type: 'feuille_score' }]
 });
 
 q = W + 'Q17276'; a = P + '235332001';
@@ -139,6 +142,7 @@ ecrire('aventuriers-du-rail', {
 q = W + 'Q696920'; a = P + '239873662';
 const haut = ['as', 'deux', 'trois', 'quatre', 'cinq', 'six'];
 ecrire('yam', {
+  joueurs: { min: 1, max: 6 },
   affichage: { fr: 'Yam', en: 'Yacht dice' },
   identifiants: { wikidata: 'Q696920', bgg: 2243 }, edition: 'barème Yahtzee, des variantes existent',
   champs: { nom: champ('identite', wd('Yahtzee', q), wp('Yahtzee', a)), joueurs_min: champ('pratique', wd(2, q), wp(2, a)),
@@ -177,6 +181,7 @@ ecrire('catan-duel', {
 const ludum = 'https://www.ludum.fr/jeux-d-ambiance-en-famille/color-words-9529';
 const rdj = 'https://www.regles-du-jeu.net/regles-de-color-words/';
 ecrire('color-words', {
+  joueurs: { min: 1, max: 6 },
   affichage: { fr: 'Color Words', en: 'Color Words' },
   identifiants: {}, edition: 'Bankiiiz, 2025',
   champs: { nom: champ('identite', web('Color Words', rdj)), joueurs_min: champ('pratique', web(1, rdj)), joueurs_max: champ('pratique', web(6, rdj)),

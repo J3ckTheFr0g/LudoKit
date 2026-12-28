@@ -214,5 +214,10 @@
     {
       "type": "feuille_score"
     }
+  ],
+  "couleurs": [
+    "#bc977c",
+    "#4d97bb",
+    "#d6b3ca"
   ]
 }

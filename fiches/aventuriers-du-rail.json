@@ -168,5 +168,10 @@
     {
       "type": "feuille_score"
     }
+  ],
+  "couleurs": [
+    "#b17652",
+    "#2e441d",
+    "#f4ede8"
   ]
 }

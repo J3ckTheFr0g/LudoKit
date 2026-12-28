@@ -59,3 +59,8 @@ test('les dés tirent le bon nombre de faces', () => {
   assert.equal(tirage.length, 5);
   assert.ok(tirage.every(v => des.faces.includes(v)));
 });
+test('6 qui prend : le paquet de 104 cartes compte 171 têtes de bœuf', async () => {
+  const { tetesDeBoeuf } = await import('./app/calcul.js');
+  assert.equal(Array.from({ length: 104 }, (_, i) => tetesDeBoeuf(i + 1)).reduce((a, b) => a + b), 171);
+  assert.deepEqual([55, 11, 10, 5, 7].map(tetesDeBoeuf), [7, 5, 3, 2, 1]);
+});

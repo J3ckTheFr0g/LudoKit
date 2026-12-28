@@ -38,3 +38,17 @@ export function auHasard(n) {
 
 // Accessoire « dé » : tire les faces au hasard
 export const lancer = (acc, hasard = auHasard) => Array.from({ length: acc.quantite }, () => acc.faces[hasard(acc.faces.length)]);
+
+// 6 qui prend : têtes de bœuf imprimées sur une carte, déduites de son numéro (1 à 104)
+export const tetesDeBoeuf = n => n === 55 ? 7 : n % 11 === 0 ? 5 : n % 10 === 0 ? 3 : n % 5 === 0 ? 2 : 1;
+
+// Rapproche une couleur du noir ou du blanc jusqu'à un contraste lisible (4,5) sur le fond donné
+export function lisible(couleur, fond) {
+  const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contraste = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+  const f = rvb(fond), depart = rvb(couleur), vers = lum(f) > .4 ? 0 : 255;
+  let c = depart;
+  for (let k = .02; contraste(c, f) < 4.5 && k <= 1; k += .02) c = depart.map(v => Math.round(v + (vers - v) * k));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}

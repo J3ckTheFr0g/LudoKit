@@ -1,0 +1,11 @@
+{
+  "yam": ["#ce323a", "#1ab7da", "#f1ece6"],
+  "color-words": ["#23a3c4", "#f5bf1a", "#f6f4ef"],
+  "6-qui-prend": ["#d84830", "#3d4b92", "#fcfbfa"],
+  "7-wonders": ["#bc977c", "#4d97bb", "#d6b3ca"],
+  "pandemie": ["#b45744", "#96bbb6", "#2a3435"],
+  "memoire-44": ["#297ea3", "#887b50", "#cad1d0"],
+  "aventuriers-du-rail": ["#b17652", "#2e441d", "#f4ede8"],
+  "tarot": ["#be4c5f", "#455a71", "#fceff0"],
+  "catan-duel": ["#8c2522", "#ac8540", "#fceb80"]
+}

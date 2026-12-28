@@ -5,16 +5,12 @@
   --police: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif;
   color-scheme: light;
 }
-body[data-jeu="yam"] { --accent: #d93a4e; --teinte: #fbe4e8; }
-body[data-jeu="color-words"] { --accent: #5b45d6; --teinte: #e9e4fc; }
+body[data-jeu] { --accent: var(--a-clair); --teinte: color-mix(in srgb, var(--accent) 14%, var(--carte)); }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body[data-jeu] { --accent: var(--a-sombre); }
   :root:not([data-theme="light"]) { --fond: #11122a; --carte: #1c1e3d; --texte: #edeefb; --doux: #a3a6cc; --trait: #32355e; --accent: #9ea4ff; --sur-accent: #11122a; --teinte: #2a2d55; color-scheme: dark; }
-  :root:not([data-theme="light"]) body[data-jeu="yam"] { --accent: #ff7b8a; --teinte: #45233c; }
-  :root:not([data-theme="light"]) body[data-jeu="color-words"] { --accent: #ab9bff; --teinte: #302a5e; }
 }
 :root[data-theme="dark"] { --fond: #11122a; --carte: #1c1e3d; --texte: #edeefb; --doux: #a3a6cc; --trait: #32355e; --accent: #9ea4ff; --sur-accent: #11122a; --teinte: #2a2d55; color-scheme: dark; }
-:root[data-theme="dark"] body[data-jeu="yam"] { --accent: #ff7b8a; --teinte: #45233c; }
-:root[data-theme="dark"] body[data-jeu="color-words"] { --accent: #ab9bff; --teinte: #302a5e; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -42,8 +38,10 @@ button.large { width: 100%; min-height: 3.25rem; font-size: 1.1rem; }
 
 /* Choix du jeu */
 .boite { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 7rem; padding: 1rem 1.2rem; border: 0; border-radius: 22px; text-align: left; color: #fff; }
-.boite.yam { background: #c92f45; }
-.boite.color-words { background: #4f3ac4; }
+.boite { position: relative; overflow: hidden; background: var(--a-clair); }
+.boite::after, body[data-jeu] .barre::after { content: ""; position: absolute; inset: auto 0 0; height: 7px; background: linear-gradient(90deg, var(--c1) 0 34%, var(--c2) 0 67%, var(--c3) 0); }
+body[data-jeu] .barre { position: relative; }
+.embleme i.carte { display: grid; place-items: center; width: 2.6rem; height: 3.6rem; border-radius: 8px; background: #fff; color: #191b33; font-style: normal; font-weight: 800; border: 3px solid var(--c2); }
 .boite strong { display: block; font-size: 1.5rem; }
 .boite span span { font-weight: 500; opacity: .9; font-size: .9rem; }
 .embleme { display: flex; gap: .3rem; flex: none; width: 5.5rem; justify-content: center; }
@@ -107,3 +105,11 @@ tr.total th { font-size: 1.05rem; }
 .anneau.fini div { background: var(--accent); color: var(--sur-accent); }
 .tire { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { #onglets button, button { transition: background-color .15s; } }
+
+/* Lecture des cartes */
+.cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .7rem 0; }
+.jeton { min-width: 2.75rem; font-variant-numeric: tabular-nums; }
+.outil select, #numero { min-height: 2.75rem; padding: .3rem .8rem; border: 1px solid var(--trait); border-radius: 999px; background: var(--carte); }
+#numero { width: 7rem; }
+#effectif { color: var(--accent); font-weight: 700; }
+thead th { border-bottom: 4px solid var(--c2); }

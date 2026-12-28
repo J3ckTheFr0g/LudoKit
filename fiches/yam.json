@@ -1,6 +1,10 @@
 {
   "format": 2,
   "id": "yam",
+  "joueurs": {
+    "min": 1,
+    "max": 6
+  },
   "affichage": {
     "fr": "Yam",
     "en": "Yacht dice"
@@ -445,5 +449,10 @@
         "texte": "When every box is filled, the highest total wins."
       }
     ]
-  }
+  },
+  "couleurs": [
+    "#ce323a",
+    "#1ab7da",
+    "#f1ece6"
+  ]
 }
