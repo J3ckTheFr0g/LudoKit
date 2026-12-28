@@ -1,11 +1,12 @@
 // Trois écrans : choix du jeu, joueurs, partie (volets règles, score et outils)
-import { calculs, classer, lancer, auHasard } from './calcul.js';
+import { calculs, classer, lancer, auHasard, tetesDeBoeuf, lisible } from './calcul.js';
+import { lireCartes } from './scan.js';
 import { fiches } from './fiches.js';
 import { langues } from './langues.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
-const JEUX = ['yam', 'color-words'];
-const OUTILS = ['de', 'sablier', 'premier_joueur'];
+const JEUX = ['yam', 'color-words', '6-qui-prend'];
+const OUTILS = ['de', 'sablier', 'premier_joueur', 'scan'];
 // Cases occupées par les points d'un dé, sur une grille de 3 sur 3
 const POINTS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
 
@@ -21,13 +22,15 @@ const bouton = (texte, action, props = {}) => {
   return b;
 };
 const neuf = () => ({ langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [],
-  scores: { yam: {}, 'color-words': {} }, grilleCW: 'A',
+  scores: { yam: {}, 'color-words': {}, '6-qui-prend': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
 let etat = neuf();
 let minuterie = null, finSablier = 0, restant = null, son = null, afficherSablier = () => {};
 let secousse = 'inactive', precedent = null, chocs = [], dernierJet = 0, recu = false, premier = null;
 let volet = 'score', profondeur = 0;
+// Cartes lues en attente de validation
+let cartes = [], pourQui = null, messageScan = '';
 
 // Texte de l'écran dans la langue choisie ; {cle} est remplacé par la valeur fournie
 const t = (cle, valeurs = {}) => langues[etat.langue][cle].replace(/\{(\w+)\}/g, (_, k) => valeurs[k]);
@@ -47,9 +50,10 @@ function reculer() {
 
 function afficher() {
   let ecran = ecranCourant();
-  if (ecran === 'partie' && !etat.joueurs.length) ecran = 'joueurs';
+  if (ecran === 'partie' && !effectifValide()) ecran = 'joueurs';
   for (const nom of ['jeux', 'joueurs', 'partie']) $(`ecran-${nom}`).hidden = nom !== ecran;
   if (ecran === 'jeux') delete document.body.dataset.jeu; else document.body.dataset.jeu = etat.jeu;
+  if (ecran === 'jeux') document.body.removeAttribute('style'); else colorer(document.body, etat.jeu);
   if (ecran !== 'partie') { arreterSablier(); restant = null; couperSecousse('inactive'); }
   traduirePage();
   if (ecran === 'jeux') dessinerJeux();
@@ -68,6 +72,13 @@ function traduirePage() {
     bouton(code.toUpperCase(), () => { etat.langue = code; enregistrer(); afficher(); }, { lang: code, ariaPressed: String(etat.langue === code) })));
 }
 
+// Les trois couleurs de la boîte : la première porte le texte, ajustée pour chaque thème
+function colorer(noeud, id) {
+  const [c1, c2, c3] = fiches[id].couleurs;
+  for (const [nom, valeur] of Object.entries({ '--a-clair': lisible(c1, '#ffffff'), '--a-sombre': lisible(c1, '#1c1e3d'), '--c1': c1, '--c2': c2, '--c3': c3 }))
+    noeud.style.setProperty(nom, valeur);
+}
+
 // ---------- Écran 1 : le jeu ----------
 const face = v => el('span', { className: 'face' }, ...POINTS[v - 1].map(p => {
   const i = el('i');
@@ -78,12 +89,13 @@ const face = v => el('span', { className: 'face' }, ...POINTS[v - 1].map(p => {
 function embleme(id) {
   const e = el('span', { className: 'embleme', ariaHidden: 'true' });
   if (id === 'yam') e.append(face(5));
+  else if (id === '6-qui-prend') e.append(el('i', { className: 'carte' }, '55'));
   else e.append(...['#4aa3ff', '#ffd23f', '#ff5c5c'].map(c => { const i = el('i', { className: 'tuile' }); i.style.background = c; return i; }));
   return e;
 }
 
 function choisirJeu(id) {
-  if (id !== etat.jeu) { restant = null; premier = null; }
+  if (id !== etat.jeu) { restant = null; premier = null; cartes = []; messageScan = ''; }
   etat.jeu = id; volet = 'score'; enregistrer(); aller('joueurs');
 }
 
@@ -91,6 +103,7 @@ function dessinerJeux() {
   $('liste-jeux').replaceChildren(...JEUX.map(id =>
     bouton('', () => choisirJeu(id), { className: `boite ${id}` })).map((b, i) => {
     const id = JEUX[i];
+    colorer(b, id);
     b.append(embleme(id), el('span', {}, el('strong', {}, lib(fiches[id].affichage)), el('span', {}, t(`resume_${id}`))));
     return b;
   }));
@@ -102,7 +115,7 @@ function dessinerJeux() {
 // ---------- Écran 2 : les joueurs et leurs profils ----------
 function ajouterJoueur(nom) {
   // Noms réservés écartés : ils servent de clés dans les scores enregistrés
-  if (!nom || etat.joueurs.includes(nom) || nom in {} || etat.joueurs.length >= 6) return false;
+  if (!nom || etat.joueurs.includes(nom) || nom in {} || etat.joueurs.length >= fiche().joueurs.max) return false;
   etat.joueurs.push(nom); enregistrer(); dessinerJoueurs();
   return true;
 }
@@ -128,8 +141,11 @@ function dessinerJoueurs() {
     bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
       etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
     }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
-  $('commencer').disabled = !etat.joueurs.length;
+  $('commencer').disabled = !effectifValide();
+  $('effectif').textContent = etat.joueurs.length && !effectifValide() ? t('tropDeJoueurs', { jeu: lib(fiche().affichage), ...fiche().joueurs }) : '';
 }
+
+const effectifValide = () => etat.joueurs.length >= fiche().joueurs.min && etat.joueurs.length <= fiche().joueurs.max;
 
 // ---------- Écran 3 : la partie ----------
 const volets = () => aDesOutils() ? ['regles', 'score', 'outils'] : ['regles', 'score'];
@@ -150,7 +166,7 @@ function dessinerPartie() {
   if (!volets().includes(volet)) volet = 'score';
   // Sans outil, le volet disparaît : il n'y a plus rien à faire glisser de ce côté
   $('volet-outils').hidden = !aDesOutils();
-  $('onglets').replaceChildren(...volets().map(nom => bouton(t(`volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
+  $('onglets').replaceChildren(...volets().map(nom => bouton(t(nom === 'outils' && accessoire('scan') ? 'volet_scan' : `volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
   for (const b of $('onglets').children) b.dataset.volet = b.id.slice('onglet-'.length);
   dessinerRegles();
   dessinerGrille();
@@ -228,7 +244,60 @@ function caseSaisie(c, joueur) {
   return n;
 }
 
+const manches = j => etat.scores[etat.jeu][j]?.m ?? [];
+// Première manche à laquelle il manque au moins un score
+function mancheCourante() {
+  let n = 0;
+  while (etat.joueurs.every(j => Number.isInteger(manches(j)[n]))) n++;
+  return n;
+}
+const totalManches = j => manches(j).reduce((a, v) => a + (v ?? 0), 0);
+const partieFinie = () => {
+  const n = mancheCourante();
+  return n > 0 && etat.joueurs.every(j => !Number.isInteger(manches(j)[n])) && etat.joueurs.some(j => totalManches(j) > fiche().score.fin.total_depasse);
+};
+
+function noterManche(joueur, n, valeur) {
+  const s = (etat.scores[etat.jeu][joueur] ??= {});
+  s.m ??= [];
+  s.m[n] = valeur;
+  enregistrer(); majManches();
+}
+
+function ligneManche(n) {
+  return el('tr', { className: 'manche' }, el('th', {}, t('manche', { n: n + 1 })), ...etat.joueurs.map(j => {
+    const champ = el('input', { type: 'number', min: 0, max: 171, inputMode: 'numeric', value: manches(j)[n] ?? '', ariaLabel: `${t('manche', { n: n + 1 })}, ${j}` });
+    champ.addEventListener('input', () => {
+      const x = Number(champ.value);
+      noterManche(j, n, champ.value !== '' && Number.isInteger(x) && x >= 0 && x <= 171 ? x : null);
+    });
+    return el('td', {}, champ);
+  }));
+}
+
+function majManches() {
+  const corps = $('grille').tBodies[0], n = mancheCourante(), fini = partieFinie();
+  // Ajouter sans reconstruire : le champ en cours de saisie garde le clavier
+  while (!fini && corps.querySelectorAll('tr.manche').length <= n) corps.insertBefore(ligneManche(corps.querySelectorAll('tr.manche').length), corps.lastChild);
+  const totaux = etat.joueurs.map(totalManches);
+  totaux.forEach((v, i) => { $(`total-${i}`).textContent = v; });
+  const mini = Math.min(...totaux), gagnants = etat.joueurs.filter((_, i) => totaux[i] === mini);
+  $('resultat').textContent = !fini ? t('mancheEnCours', { n: n + 1, seuil: fiche().score.fin.total_depasse })
+    : gagnants.length > 1 ? t('egalite', { noms: gagnants.join(', ') }) : t('victoire', { nom: gagnants[0] });
+}
+
+function dessinerManches() {
+  const lignes = Math.max(0, ...etat.joueurs.map(j => manches(j).length));
+  $('grille').replaceChildren(
+    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
+    el('tbody', {}, ...Array.from({ length: lignes }, (_, n) => ligneManche(n)),
+      el('tr', { className: 'total' }, el('th', {}, t('total')), ...etat.joueurs.map((_, i) => el('td', { id: `total-${i}` })))));
+  $('options').replaceChildren();
+  majManches();
+}
+
 function dessinerGrille() {
+  if (fiche().score.manches) return dessinerManches();
   $('grille').replaceChildren(
     el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
     el('tbody', {},
@@ -354,9 +423,55 @@ function outilPremier() {
     bouton(t('tirer'), () => { premier = etat.joueurs[auHasard(etat.joueurs.length)]; dessinerOutils(); }, { id: 'tirer' }));
 }
 
+function ajouterCartes(numeros) {
+  cartes = [...new Set([...cartes, ...numeros])].sort((a, b) => a - b);
+}
+
+function outilScan(acc) {
+  if (!etat.joueurs.includes(pourQui)) pourQui = etat.joueurs[0];
+  const choix = el('select', { id: 'pour-qui' }, ...etat.joueurs.map(j => el('option', { value: j }, j)));
+  choix.value = pourQui;
+  choix.addEventListener('change', () => { pourQui = choix.value; cartes = []; messageScan = ''; dessinerOutils(); });
+  const fichier = el('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'photo', hidden: true });
+  fichier.addEventListener('change', async () => {
+    if (!fichier.files[0]) return;
+    messageScan = t('lecture'); dessinerOutils();
+    try {
+      const lus = await lireCartes(fichier.files[0], acc.max);
+      ajouterCartes(lus);
+      messageScan = t(lus.length ? 'aVerifier' : 'rienLu');
+    } catch { messageScan = t('scanAbsent'); }
+    dessinerOutils();
+  });
+  const numero = el('input', { type: 'number', min: 1, max: acc.max, inputMode: 'numeric', id: 'numero', placeholder: t('numero'), ariaLabel: t('numero') });
+  const saisie = el('form', { className: 'rangee' }, numero, el('button', {}, t('ajouterCarte')));
+  saisie.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = Number(numero.value);
+    if (!Number.isInteger(n) || n < 1 || n > acc.max) return;
+    ajouterCartes([n]); messageScan = ''; dessinerOutils(); $('numero').focus();
+  });
+  const tetes = cartes.reduce((a, n) => a + tetesDeBoeuf(n), 0), manche = mancheCourante();
+  return el('div', { className: 'outil' }, el('h2', {}, t('scan')),
+    el('p', {}, el('label', {}, `${t('pourQui')} `, choix)),
+    bouton(t('photo'), () => fichier.click(), { className: 'plein large', disabled: messageScan === t('lecture') }), fichier,
+    ...(messageScan ? [el('p', { role: 'status', id: 'etat-scan' }, messageScan)] : []),
+    el('div', { className: 'cartes' }, ...cartes.map(n => bouton(String(n), () => { cartes = cartes.filter(x => x !== n); dessinerOutils(); },
+      { className: 'jeton', ariaLabel: t('retirer', { nom: n }) }))),
+    saisie,
+    el('div', { className: 'tire', id: 'bilan' }, t('bilan', { cartes: cartes.length, tetes })),
+    bouton(t('inscrire', { n: manche + 1 }), () => {
+      noterManche(pourQui, manche, tetes);
+      messageScan = t('inscrit', { tetes, n: manche + 1, nom: pourQui });
+      cartes = []; pourQui = etat.joueurs[(etat.joueurs.indexOf(pourQui) + 1) % etat.joueurs.length];
+      dessinerGrille(); dessinerOutils();
+    }, { id: 'inscrire', className: 'plein', disabled: !cartes.length || partieFinie() }));
+}
+
 function dessinerOutils() {
   const sablier = accessoire('sablier');
   $('volet-outils').replaceChildren(
+    ...(accessoire('scan') ? [outilScan(accessoire('scan'))] : []),
     ...(accessoire('de') ? [outilDes()] : []),
     ...(sablier ? [outilSablier(sablier)] : []),
     ...(accessoire('premier_joueur') && etat.joueurs.length > 1 ? [outilPremier()] : []));
@@ -378,7 +493,7 @@ $('ajout').addEventListener('submit', e => {
 $('commencer').addEventListener('click', () => { volet = 'score'; aller('partie'); });
 for (const b of document.querySelectorAll('.retour')) b.addEventListener('click', reculer);
 $('effacer').addEventListener('click', e => confirmer(e.currentTarget, t('confirmerEffacement'), () => {
-  etat.scores[etat.jeu] = {}; razDes(); enregistrer(); dessinerPartie();
+  etat.scores[etat.jeu] = {}; cartes = []; messageScan = ''; razDes(); enregistrer(); dessinerPartie();
   $('effacer').textContent = t('effacer');
 }));
 // Le doigt fait défiler les volets : l'onglet actif suit
@@ -392,6 +507,8 @@ addEventListener('resize', () => { if (!$('ecran-partie').hidden && !document.ac
 addEventListener('hashchange', afficher);
 
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE) ?? localStorage.getItem(ANCIENNE_CLE)) }; } catch { /* première visite */ }
+// Une sauvegarde plus ancienne ne connaît pas tous les jeux
+for (const id of JEUX) etat.scores[id] ??= {};
 afficher();
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
