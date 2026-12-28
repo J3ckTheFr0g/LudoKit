@@ -113,3 +113,18 @@ tr.total th { font-size: 1.05rem; }
 #numero { width: 7rem; }
 #effectif { color: var(--accent); font-weight: 700; }
 thead th { border-bottom: 4px solid var(--c2); }
+
+/* Ajout d'un jeu */
+#fiche-perso { display: flex; flex-direction: column; gap: .8rem; }
+#fiche-perso label { display: flex; flex-direction: column; gap: .25rem; font-weight: 700; font-size: .92rem; }
+#fiche-perso input:not([type=checkbox]):not([type=color]):not([type=file]), #fiche-perso select, #fiche-perso textarea { width: 100%; min-height: 2.9rem; padding: .5rem .8rem; font: inherit; color: inherit; background: var(--carte); border: 2px solid var(--trait); border-radius: 14px; }
+#fiche-perso label.coche { flex-direction: row; align-items: center; gap: .6rem; min-height: 2.5rem; }
+.coche input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+fieldset { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: .6rem .8rem .8rem; border: 1px solid var(--trait); border-radius: 16px; }
+legend { font-weight: 800; }
+input[type=color] { width: 4rem; height: 3rem; padding: .2rem; border: 1px solid var(--trait); border-radius: 12px; background: var(--carte); }
+#etat-image, #erreur-perso { margin: 0; font-size: .9rem; color: var(--accent); font-weight: 700; }
+#gestion { justify-content: center; margin-top: .4rem; }
+.face.chiffre { place-items: center; grid-template: none; font-weight: 800; font-size: 1.9rem; color: #191b33; }
+#options button.large { flex: 1; }

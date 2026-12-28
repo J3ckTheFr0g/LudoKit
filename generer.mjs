@@ -38,7 +38,7 @@ ecrire('6-qui-prend', {
   succes: [
     { id: 'manche_vierge', libelle: 'Manche sans une tête', categorie: 'tetes', egal: 0 }
   ],
-  accessoires: [{ type: 'scan', max: 104 }, { type: 'feuille_score' }]
+  accessoires: [{ type: 'compte_cartes', max: 104 }, { type: 'feuille_score' }]
 });
 
 q = W + 'Q17276'; a = P + '235332001';
@@ -153,7 +153,7 @@ ecrire('yam', {
     { id: 'bonus', libelle: 'Bonus', calcul: 'bonus_seuil', sur: haut, seuil: 63, bonus: 35 },
     ...pts(['brelan', 'Brelan'], ['carre', 'Carré'], ['full', 'Full (25)'], ['petite_suite', 'Petite suite (30)'], ['grande_suite', 'Grande suite (40)'], ['yam', "Yam's (50)"], ['chance', 'Chance'])].map(c => c.calcul === 'points' ? { ...c, valeurs: valeursYam(c.id) } : c) },
   succes: [{ id: 'yam', libelle: "Réussir un Yam's", categorie: 'yam', egal: 50 }],
-  accessoires: [de(5, d6, 'Dés'), ...base]
+  accessoires: [{ ...de(5, d6, 'Dés'), lancers: 3 }, ...base]
 });
 
 q = W + 'Q194468'; a = P + '241606769';

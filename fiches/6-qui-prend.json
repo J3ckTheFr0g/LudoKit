@@ -149,7 +149,7 @@
   ],
   "accessoires": [
     {
-      "type": "scan",
+      "type": "compte_cartes",
       "max": 104
     },
     {

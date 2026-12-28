@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#23265c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +18,7 @@
       <h2 data-t="choisir"></h2>
       <div id="reprise"></div>
       <div id="liste-jeux" class="pile"></div>
+      <button type="button" id="nouveau" class="large" data-t="ajouterJeu"></button>
     </div>
   </section>
 
@@ -29,7 +31,43 @@
       <p id="effectif" role="status"></p>
       <div id="profils"></div>
     </div>
-    <footer class="pied"><button type="button" id="commencer" class="plein large" data-t="ouvrirFiche"></button></footer>
+    <footer class="pied"><button type="button" id="commencer" class="plein large" data-t="ouvrirFiche"></button><div id="gestion" class="rangee"></div></footer>
+  </section>
+
+  <section id="ecran-nouveau" class="ecran" hidden>
+    <header class="barre"><button type="button" class="retour">‹</button><h1 id="titre-nouveau"></h1></header>
+    <form id="fiche-perso" class="contenu" novalidate>
+      <label><span data-t="nomJeu"></span><input id="j-nom" maxlength="40" autocomplete="off"></label>
+      <div class="deux">
+        <label><span data-t="joueursMin"></span><input id="j-min" type="number" inputmode="numeric" min="1" max="20" value="2"></label>
+        <label><span data-t="joueursMax"></span><input id="j-max" type="number" inputmode="numeric" min="1" max="20" value="6"></label>
+      </div>
+      <label><span data-t="typeScore"></span><select id="j-type">
+        <option value="total" data-t="typeTotal"></option><option value="manches" data-t="typeManches"></option>
+        <option value="categories" data-t="typeCategories"></option><option value="cooperatif" data-t="typeCooperatif"></option>
+      </select></label>
+      <label id="l-victoire"><span data-t="quiGagne"></span><select id="j-victoire"><option value="max" data-t="plusHaut"></option><option value="min" data-t="plusBas"></option></select></label>
+      <label id="l-seuil"><span data-t="seuil"></span><input id="j-seuil" type="number" inputmode="numeric" min="1"></label>
+      <label id="l-categories"><span data-t="lesCategories"></span><textarea id="j-categories" rows="5"></textarea></label>
+      <fieldset><legend data-t="lesOutils"></legend>
+        <label class="coche"><input id="j-des" type="checkbox"><span data-t="des"></span></label>
+        <div class="deux" id="l-des">
+          <label><span data-t="nombreDes"></span><input id="j-nbDes" type="number" inputmode="numeric" min="1" max="10" value="2"></label>
+          <label><span data-t="faces"></span><input id="j-faces" type="number" inputmode="numeric" min="2" max="100" value="6"></label>
+        </div>
+        <label class="coche"><input id="j-sablier" type="checkbox"><span data-t="chrono"></span></label>
+        <label id="l-secondes"><span data-t="secondes"></span><input id="j-secondes" type="number" inputmode="numeric" min="5" max="3600" value="60"></label>
+        <label class="coche"><input id="j-premier" type="checkbox" checked><span data-t="premier"></span></label>
+      </fieldset>
+      <fieldset><legend data-t="couleurs"></legend>
+        <div class="rangee"><input id="j-c1" type="color" value="#3a3f94"><input id="j-c2" type="color" value="#e8a33d"><input id="j-c3" type="color" value="#2f9e8f"></div>
+        <label class="fichier"><span data-t="depuisImage"></span><input id="j-image" type="file" accept="image/*"></label>
+        <p id="etat-image" role="status"></p>
+      </fieldset>
+      <label><span data-t="notes"></span><textarea id="j-notes" rows="4" maxlength="4000"></textarea></label>
+      <p id="erreur-perso" role="alert"></p>
+      <button class="plein large" data-t="enregistrerJeu"></button>
+    </form>
   </section>
 
   <section id="ecran-partie" class="ecran" hidden>

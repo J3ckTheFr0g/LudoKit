@@ -29,4 +29,4 @@ Commandes : `node generer.mjs`, puis `node --test`.
 
 - `couleurs` : trois couleurs par jeu, lues dans `couleurs.json` (modifiable à la main). `node outils/couleurs.mjs boite.jpg` en propose à partir d'une image.
 - `joueurs` : `min` et `max`. `score.manches` : une ligne par manche, fin au-delà de `fin.total_depasse`.
-- Accessoire `scan` : lecture des numéros de cartes (`max`), avec Tesseract embarqué dans `app/vendor/` (licence Apache 2.0).
+- Accessoire `compte_cartes` : saisie des numéros de cartes (`max`) et total des têtes de bœuf.

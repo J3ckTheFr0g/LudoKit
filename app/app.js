@@ -1,12 +1,13 @@
 // Trois écrans : choix du jeu, joueurs, partie (volets règles, score et outils)
 import { calculs, classer, lancer, auHasard, tetesDeBoeuf, lisible } from './calcul.js';
-import { lireCartes } from './scan.js';
 import { fiches } from './fiches.js';
 import { langues } from './langues.js';
+import { creerFiche, PALETTE } from './perso.js';
+import { troisCouleurs } from './couleurs.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
-const JEUX = ['yam', 'color-words', '6-qui-prend'];
-const OUTILS = ['de', 'sablier', 'premier_joueur', 'scan'];
+const FOURNIS = ['yam', 'color-words', '6-qui-prend'];
+const OUTILS = ['de', 'sablier', 'premier_joueur', 'compte_cartes'];
 // Cases occupées par les points d'un dé, sur une grille de 3 sur 3
 const POINTS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
 
@@ -21,7 +22,7 @@ const bouton = (texte, action, props = {}) => {
   b.addEventListener('click', () => action(b));
   return b;
 };
-const neuf = () => ({ langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [],
+const neuf = () => ({ perso: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [],
   scores: { yam: {}, 'color-words': {}, '6-qui-prend': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
@@ -29,19 +30,21 @@ let etat = neuf();
 let minuterie = null, finSablier = 0, restant = null, son = null, afficherSablier = () => {};
 let secousse = 'inactive', precedent = null, chocs = [], dernierJet = 0, recu = false, premier = null;
 let volet = 'score', profondeur = 0;
-// Cartes lues en attente de validation
-let cartes = [], pourQui = null, messageScan = '';
+// Cartes saisies en attente d'inscription
+let cartes = [], pourQui = null, messageCartes = '';
 
 // Texte de l'écran dans la langue choisie ; {cle} est remplacé par la valeur fournie
 const t = (cle, valeurs = {}) => langues[etat.langue][cle].replace(/\{(\w+)\}/g, (_, k) => valeurs[k]);
 const lib = x => x[etat.langue];
 const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ } };
-const fiche = () => fiches[etat.jeu];
+const trouver = id => fiches[id] ?? etat.perso[id];
+const listeJeux = () => [...FOURNIS, ...Object.keys(etat.perso)];
+const fiche = () => trouver(etat.jeu);
 const accessoire = type => fiche().accessoires.find(a => a.type === type);
 const aDesOutils = () => fiche().accessoires.some(a => OUTILS.includes(a.type));
 
 // ---------- Navigation : l'adresse porte l'écran, le bouton retour du téléphone fonctionne ----------
-const ecranCourant = () => ['joueurs', 'partie'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
+const ecranCourant = () => ['joueurs', 'partie', 'nouveau'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
 const aller = nom => { profondeur++; location.hash = nom; };
 function reculer() {
   if (profondeur > 0) { profondeur--; history.back(); }
@@ -49,15 +52,18 @@ function reculer() {
 }
 
 function afficher() {
+  if (!trouver(etat.jeu)) etat.jeu = 'yam';
   let ecran = ecranCourant();
   if (ecran === 'partie' && !effectifValide()) ecran = 'joueurs';
-  for (const nom of ['jeux', 'joueurs', 'partie']) $(`ecran-${nom}`).hidden = nom !== ecran;
-  if (ecran === 'jeux') delete document.body.dataset.jeu; else document.body.dataset.jeu = etat.jeu;
-  if (ecran === 'jeux') document.body.removeAttribute('style'); else colorer(document.body, etat.jeu);
+  for (const nom of ['jeux', 'joueurs', 'partie', 'nouveau']) $(`ecran-${nom}`).hidden = nom !== ecran;
+  const neutre = ecran === 'jeux' || ecran === 'nouveau';
+  if (neutre) delete document.body.dataset.jeu; else document.body.dataset.jeu = etat.jeu;
+  if (neutre) document.body.removeAttribute('style'); else colorer(document.body, etat.jeu);
   if (ecran !== 'partie') { arreterSablier(); restant = null; couperSecousse('inactive'); }
   traduirePage();
   if (ecran === 'jeux') dessinerJeux();
   else if (ecran === 'joueurs') dessinerJoueurs();
+  else if (ecran === 'nouveau') dessinerNouveau();
   else dessinerPartie();
 }
 
@@ -74,7 +80,7 @@ function traduirePage() {
 
 // Les trois couleurs de la boîte : la première porte le texte, ajustée pour chaque thème
 function colorer(noeud, id) {
-  const [c1, c2, c3] = fiches[id].couleurs;
+  const [c1, c2, c3] = trouver(id).couleurs;
   for (const [nom, valeur] of Object.entries({ '--a-clair': lisible(c1, '#ffffff'), '--a-sombre': lisible(c1, '#1c1e3d'), '--c1': c1, '--c2': c2, '--c3': c3 }))
     noeud.style.setProperty(nom, valeur);
 }
@@ -88,26 +94,33 @@ const face = v => el('span', { className: 'face' }, ...POINTS[v - 1].map(p => {
 
 function embleme(id) {
   const e = el('span', { className: 'embleme', ariaHidden: 'true' });
-  if (id === 'yam') e.append(face(5));
+  if (etat.perso[id]) e.append(el('i', { className: 'carte' }, [...lib(etat.perso[id].affichage)][0].toUpperCase()));
+  else if (id === 'yam') e.append(face(5));
   else if (id === '6-qui-prend') e.append(el('i', { className: 'carte' }, '55'));
   else e.append(...['#4aa3ff', '#ffd23f', '#ff5c5c'].map(c => { const i = el('i', { className: 'tuile' }); i.style.background = c; return i; }));
   return e;
 }
 
 function choisirJeu(id) {
-  if (id !== etat.jeu) { restant = null; premier = null; cartes = []; messageScan = ''; }
-  etat.jeu = id; volet = 'score'; enregistrer(); aller('joueurs');
+  if (id !== etat.jeu) { restant = null; premier = null; cartes = []; messageCartes = ''; }
+  etat.jeu = id; volet = 'score';
+  etat.scores[id] ??= {};
+  // Les dés repartent au nombre voulu par ce jeu
+  const n = accessoire('de')?.quantite;
+  if (n && (etat.des.valeurs.length !== n || etat.des.jeu !== id))
+    etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 }; enregistrer(); aller('joueurs');
 }
 
 function dessinerJeux() {
-  $('liste-jeux').replaceChildren(...JEUX.map(id =>
+  const ids = listeJeux();
+  $('liste-jeux').replaceChildren(...ids.map(id =>
     bouton('', () => choisirJeu(id), { className: `boite ${id}` })).map((b, i) => {
-    const id = JEUX[i];
+    const id = ids[i];
     colorer(b, id);
-    b.append(embleme(id), el('span', {}, el('strong', {}, lib(fiches[id].affichage)), el('span', {}, t(`resume_${id}`))));
+    b.append(embleme(id), el('span', {}, el('strong', {}, lib(trouver(id).affichage)), el('span', {}, etat.perso[id] ? t('resume_perso', trouver(id).joueurs) : t(`resume_${id}`))));
     return b;
   }));
-  const commencee = etat.joueurs.length && Object.keys(etat.scores[etat.jeu]).length;
+  const commencee = etat.joueurs.length && Object.keys(etat.scores[etat.jeu] ?? {}).length;
   $('reprise').replaceChildren(...(commencee ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
     () => { volet = 'score'; aller('partie'); }, { className: 'large' })] : []));
 }
@@ -141,11 +154,84 @@ function dessinerJoueurs() {
     bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
       etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
     }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
+  $('gestion').replaceChildren(...(fiche().perso ? [
+    bouton(t('modifierJeu'), () => ouvrirFormulaire(etat.jeu)),
+    bouton(t('supprimerJeu'), b => confirmer(b, t('confirmerRetrait'), () => {
+      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; etat.jeu = 'yam'; enregistrer(); reculer();
+    }))] : []));
   $('commencer').disabled = !effectifValide();
   $('effectif').textContent = etat.joueurs.length && !effectifValide() ? t('tropDeJoueurs', { jeu: lib(fiche().affichage), ...fiche().joueurs }) : '';
 }
 
 const effectifValide = () => etat.joueurs.length >= fiche().joueurs.min && etat.joueurs.length <= fiche().joueurs.max;
+
+// ---------- Ajouter ou modifier un jeu ----------
+const CHAMPS = ['nom', 'min', 'max', 'type', 'victoire', 'seuil', 'categories', 'nbDes', 'faces', 'secondes', 'notes'];
+const COCHES = ['des', 'sablier', 'premier'];
+let edite = null;
+
+// N'affiche que les réglages utiles au choix en cours
+function ajusterFormulaire() {
+  const type = $('j-type').value;
+  $('l-victoire').hidden = type === 'cooperatif';
+  $('l-seuil').hidden = type !== 'manches';
+  $('l-categories').hidden = type !== 'categories';
+  $('l-des').hidden = !$('j-des').checked;
+  $('l-secondes').hidden = !$('j-sablier').checked;
+}
+
+function ouvrirFormulaire(id = null) {
+  edite = id;
+  $('fiche-perso').reset();
+  const v = id ? etat.perso[id].saisie : null;
+  if (v) {
+    for (const c of CHAMPS) if (v[c] !== undefined) $(`j-${c}`).value = v[c];
+    for (const c of COCHES) $(`j-${c}`).checked = !!v[c];
+  }
+  (v?.couleurs ?? PALETTE).forEach((c, i) => { $(`j-c${i + 1}`).value = c; });
+  $('etat-image').textContent = ''; $('erreur-perso').textContent = '';
+  ajusterFormulaire(); aller('nouveau');
+}
+
+function dessinerNouveau() {
+  $('titre-nouveau').textContent = t(edite ? 'modifierJeu' : 'ajouterJeu');
+  for (const [i, c] of ['c1', 'c2', 'c3'].entries()) $(`j-${c}`).ariaLabel = t('couleurN', { n: i + 1 });
+  ajusterFormulaire();
+}
+
+function enregistrerJeu(e) {
+  e.preventDefault();
+  const v = Object.fromEntries([...CHAMPS.map(c => [c, $(`j-${c}`).value]), ...COCHES.map(c => [c, $(`j-${c}`).checked])]);
+  v.couleurs = [1, 2, 3].map(i => $(`j-c${i}`).value);
+  const id = edite ?? `p-${Date.now().toString(36)}`;
+  let nouvelle;
+  try { nouvelle = creerFiche(id, v); } catch { $('erreur-perso').textContent = t('nomManquant'); $('j-nom').focus(); return; }
+  // Un changement de type de score rend les anciens points illisibles
+  if (edite && JSON.stringify(etat.perso[id].score) !== JSON.stringify(nouvelle.score)) etat.scores[id] = {};
+  etat.perso[id] = nouvelle; etat.scores[id] ??= {};
+  etat.jeu = id; etat.des.jeu = null; edite = null;
+  const n = nouvelle.accessoires.find(a => a.type === 'de')?.quantite;
+  if (n) etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 };
+  restant = null; enregistrer();
+  // Le formulaire laisse sa place aux joueurs : le retour ramène à la liste
+  history.replaceState(null, '', '#joueurs'); afficher();
+}
+
+// L'image reste sur l'appareil : seuls les trois codes couleur sont gardés
+async function couleursDepuisImage() {
+  const fichier = $('j-image').files[0];
+  if (!fichier) return;
+  try {
+    const image = await createImageBitmap(fichier), k = Math.min(1, 400 / Math.max(image.width, image.height));
+    const toile = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * k), height: Math.round(image.height * k) });
+    const ctx = toile.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, toile.width, toile.height);
+    const couleurs = troisCouleurs(ctx.getImageData(0, 0, toile.width, toile.height));
+    if (couleurs.length !== 3) throw new Error('image vide');
+    couleurs.forEach((c, i) => { $(`j-c${i + 1}`).value = c; });
+    $('etat-image').textContent = t('couleursTrouvees');
+  } catch { $('etat-image').textContent = t('imageIllisible'); }
+}
 
 // ---------- Écran 3 : la partie ----------
 const volets = () => aDesOutils() ? ['regles', 'score', 'outils'] : ['regles', 'score'];
@@ -166,7 +252,7 @@ function dessinerPartie() {
   if (!volets().includes(volet)) volet = 'score';
   // Sans outil, le volet disparaît : il n'y a plus rien à faire glisser de ce côté
   $('volet-outils').hidden = !aDesOutils();
-  $('onglets').replaceChildren(...volets().map(nom => bouton(t(nom === 'outils' && accessoire('scan') ? 'volet_scan' : `volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
+  $('onglets').replaceChildren(...volets().map(nom => bouton(t(nom === 'outils' && accessoire('compte_cartes') ? 'volet_cartes' : `volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
   for (const b of $('onglets').children) b.dataset.volet = b.id.slice('onglet-'.length);
   dessinerRegles();
   dessinerGrille();
@@ -176,7 +262,7 @@ function dessinerPartie() {
 
 function dessinerRegles() {
   $('regles').replaceChildren(...lib(fiche().resume).map(r => el('article', {}, el('h3', {}, r.titre), el('p', {}, r.texte))));
-  $('note').textContent = `${t(`note_${etat.jeu}`)} ${t('sansLien')}`;
+  $('note').textContent = fiche().perso ? t(lib(fiche().resume).length ? 'note_perso' : 'sansNotes') : `${t(`note_${etat.jeu}`)} ${t('sansLien')}`;
 }
 
 // Catégories affichées : la grille A ou B de Color Words en masque une
@@ -234,10 +320,11 @@ function caseSaisie(c, joueur) {
     b.addEventListener('change', () => noter(joueur, c.id, b.checked ? 1 : 0));
     return b;
   }
-  const n = el('input', { type: 'number', min: 0, max: 99, step: 1, inputMode: 'numeric', value: v ?? '', ariaLabel: etiquette });
+  const [bas, haut] = c.libre ? [-99999, 99999] : [0, 99];
+  const n = el('input', { type: 'number', min: bas, max: haut, step: 1, inputMode: c.libre ? 'text' : 'numeric', value: v ?? '', ariaLabel: etiquette });
   n.addEventListener('input', () => {
     const x = Number(n.value);
-    const valide = n.value !== '' && Number.isInteger(x) && x >= 0 && x <= 99;
+    const valide = n.value !== '' && Number.isInteger(x) && x >= bas && x <= haut;
     n.ariaInvalid = String(n.value !== '' && !valide);
     noter(joueur, c.id, valide ? x : null);
   });
@@ -254,7 +341,8 @@ function mancheCourante() {
 const totalManches = j => manches(j).reduce((a, v) => a + (v ?? 0), 0);
 const partieFinie = () => {
   const n = mancheCourante();
-  return n > 0 && etat.joueurs.every(j => !Number.isInteger(manches(j)[n])) && etat.joueurs.some(j => totalManches(j) > fiche().score.fin.total_depasse);
+  const seuil = fiche().score.fin?.total_depasse;
+  return !!seuil && n > 0 && etat.joueurs.every(j => !Number.isInteger(manches(j)[n])) && etat.joueurs.some(j => totalManches(j) > seuil);
 };
 
 function noterManche(joueur, n, valeur) {
@@ -266,10 +354,11 @@ function noterManche(joueur, n, valeur) {
 
 function ligneManche(n) {
   return el('tr', { className: 'manche' }, el('th', {}, t('manche', { n: n + 1 })), ...etat.joueurs.map(j => {
-    const champ = el('input', { type: 'number', min: 0, max: 171, inputMode: 'numeric', value: manches(j)[n] ?? '', ariaLabel: `${t('manche', { n: n + 1 })}, ${j}` });
+    const [bas, haut] = fiche().perso ? [-99999, 99999] : [0, 171];
+    const champ = el('input', { type: 'number', min: bas, max: haut, inputMode: fiche().perso ? 'text' : 'numeric', value: manches(j)[n] ?? '', ariaLabel: `${t('manche', { n: n + 1 })}, ${j}` });
     champ.addEventListener('input', () => {
       const x = Number(champ.value);
-      noterManche(j, n, champ.value !== '' && Number.isInteger(x) && x >= 0 && x <= 171 ? x : null);
+      noterManche(j, n, champ.value !== '' && Number.isInteger(x) && x >= bas && x <= haut ? x : null);
     });
     return el('td', {}, champ);
   }));
@@ -281,8 +370,9 @@ function majManches() {
   while (!fini && corps.querySelectorAll('tr.manche').length <= n) corps.insertBefore(ligneManche(corps.querySelectorAll('tr.manche').length), corps.lastChild);
   const totaux = etat.joueurs.map(totalManches);
   totaux.forEach((v, i) => { $(`total-${i}`).textContent = v; });
-  const mini = Math.min(...totaux), gagnants = etat.joueurs.filter((_, i) => totaux[i] === mini);
-  $('resultat').textContent = !fini ? t('mancheEnCours', { n: n + 1, seuil: fiche().score.fin.total_depasse })
+  const meilleur = fiche().score.victoire === 'min' ? Math.min(...totaux) : Math.max(...totaux);
+  const gagnants = etat.joueurs.filter((_, i) => totaux[i] === meilleur), seuil = fiche().score.fin?.total_depasse;
+  $('resultat').textContent = !fini ? (seuil ? t('mancheEnCours', { n: n + 1, seuil }) : n ? t('enTete', { noms: gagnants.join(', ') }) : t('manche', { n: 1 }))
     : gagnants.length > 1 ? t('egalite', { noms: gagnants.join(', ') }) : t('victoire', { nom: gagnants[0] });
 }
 
@@ -296,7 +386,19 @@ function dessinerManches() {
   majManches();
 }
 
+function dessinerCooperatif() {
+  const issue = etat.scores[etat.jeu].issue;
+  $('grille').replaceChildren();
+  $('options').className = 'rangee';
+  $('options').replaceChildren(...['victoire', 'defaite'].map(v => bouton(t(`coop_${v}`), () => {
+    etat.scores[etat.jeu].issue = v; enregistrer(); dessinerCooperatif();
+  }, { ariaPressed: String(issue === v), className: 'large' })));
+  $('resultat').textContent = issue ? t(`fin_${issue}`) : t('aideCoop');
+}
+
 function dessinerGrille() {
+  document.querySelector('.feuille').hidden = fiche().score.mode === 'cooperatif';
+  if (fiche().score.mode === 'cooperatif') return dessinerCooperatif();
   if (fiche().score.manches) return dessinerManches();
   $('grille').replaceChildren(
     el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
@@ -314,13 +416,13 @@ function dessinerGrille() {
 function razDes() { etat.des.gardes.fill(false); etat.des.lancers = 0; }
 
 function outilDes() {
-  const d = etat.des;
+  const d = etat.des, acc = accessoire('de'), limite = acc.lancers ?? Infinity;
   const des = d.valeurs.map((v, i) => bouton('', () => { d.gardes[i] = !d.gardes[i]; enregistrer(); dessinerOutils(); },
     { className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers, ariaLabel: t('de', { n: i + 1, v }) + (d.gardes[i] ? t('garde') : '') }));
-  des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(face(d.valeurs[i])); });
+  des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(acc.faces.length <= 6 ? face(d.valeurs[i]) : el('span', { className: 'face chiffre' }, String(d.valeurs[i]))); });
   const zone = el('div', { className: 'outil' }, el('h2', {}, t('des')), el('div', { className: 'des' }, ...des),
     el('div', { className: 'rangee' },
-      bouton(d.lancers >= 3 ? t('plusDeLancer') : t('lancer', { n: d.lancers + 1 }), jeter, { id: 'jet', className: 'plein', disabled: d.lancers >= 3 }),
+      bouton(d.lancers >= limite ? t('plusDeLancer') : limite === Infinity ? t('lancerLibre') : t('lancer', { n: d.lancers + 1 }), jeter, { id: 'jet', className: 'plein', disabled: d.lancers >= limite }),
       bouton(t('tourSuivant'), () => { razDes(); enregistrer(); dessinerOutils(); })),
     el('p', {}, t('aideDes')));
   if (window.DeviceMotionEvent) {
@@ -334,7 +436,7 @@ function outilDes() {
 // Un lancer, déclenché par le bouton ou par une secousse
 function jeter() {
   const d = etat.des, acc = accessoire('de');
-  if (!acc || d.lancers >= 3) return;
+  if (!acc || d.lancers >= (acc.lancers ?? Infinity)) return;
   const tirage = lancer(acc);
   d.valeurs = d.valeurs.map((v, i) => d.gardes[i] ? v : tirage[i]);
   d.lancers++; enregistrer(); dessinerOutils();
@@ -427,42 +529,30 @@ function ajouterCartes(numeros) {
   cartes = [...new Set([...cartes, ...numeros])].sort((a, b) => a - b);
 }
 
-function outilScan(acc) {
+function outilCartes(acc) {
   if (!etat.joueurs.includes(pourQui)) pourQui = etat.joueurs[0];
   const choix = el('select', { id: 'pour-qui' }, ...etat.joueurs.map(j => el('option', { value: j }, j)));
   choix.value = pourQui;
-  choix.addEventListener('change', () => { pourQui = choix.value; cartes = []; messageScan = ''; dessinerOutils(); });
-  const fichier = el('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'photo', hidden: true });
-  fichier.addEventListener('change', async () => {
-    if (!fichier.files[0]) return;
-    messageScan = t('lecture'); dessinerOutils();
-    try {
-      const lus = await lireCartes(fichier.files[0], acc.max);
-      ajouterCartes(lus);
-      messageScan = t(lus.length ? 'aVerifier' : 'rienLu');
-    } catch { messageScan = t('scanAbsent'); }
-    dessinerOutils();
-  });
+  choix.addEventListener('change', () => { pourQui = choix.value; cartes = []; messageCartes = ''; dessinerOutils(); });
   const numero = el('input', { type: 'number', min: 1, max: acc.max, inputMode: 'numeric', id: 'numero', placeholder: t('numero'), ariaLabel: t('numero') });
   const saisie = el('form', { className: 'rangee' }, numero, el('button', {}, t('ajouterCarte')));
   saisie.addEventListener('submit', e => {
     e.preventDefault();
     const n = Number(numero.value);
     if (!Number.isInteger(n) || n < 1 || n > acc.max) return;
-    ajouterCartes([n]); messageScan = ''; dessinerOutils(); $('numero').focus();
+    ajouterCartes([n]); messageCartes = ''; dessinerOutils(); $('numero').focus();
   });
   const tetes = cartes.reduce((a, n) => a + tetesDeBoeuf(n), 0), manche = mancheCourante();
-  return el('div', { className: 'outil' }, el('h2', {}, t('scan')),
+  return el('div', { className: 'outil' }, el('h2', {}, t('compter')),
     el('p', {}, el('label', {}, `${t('pourQui')} `, choix)),
-    bouton(t('photo'), () => fichier.click(), { className: 'plein large', disabled: messageScan === t('lecture') }), fichier,
-    ...(messageScan ? [el('p', { role: 'status', id: 'etat-scan' }, messageScan)] : []),
+    ...(messageCartes ? [el('p', { role: 'status' }, messageCartes)] : []),
     el('div', { className: 'cartes' }, ...cartes.map(n => bouton(String(n), () => { cartes = cartes.filter(x => x !== n); dessinerOutils(); },
       { className: 'jeton', ariaLabel: t('retirer', { nom: n }) }))),
     saisie,
     el('div', { className: 'tire', id: 'bilan' }, t('bilan', { cartes: cartes.length, tetes })),
     bouton(t('inscrire', { n: manche + 1 }), () => {
       noterManche(pourQui, manche, tetes);
-      messageScan = t('inscrit', { tetes, n: manche + 1, nom: pourQui });
+      messageCartes = t('inscrit', { tetes, n: manche + 1, nom: pourQui });
       cartes = []; pourQui = etat.joueurs[(etat.joueurs.indexOf(pourQui) + 1) % etat.joueurs.length];
       dessinerGrille(); dessinerOutils();
     }, { id: 'inscrire', className: 'plein', disabled: !cartes.length || partieFinie() }));
@@ -471,7 +561,7 @@ function outilScan(acc) {
 function dessinerOutils() {
   const sablier = accessoire('sablier');
   $('volet-outils').replaceChildren(
-    ...(accessoire('scan') ? [outilScan(accessoire('scan'))] : []),
+    ...(accessoire('compte_cartes') ? [outilCartes(accessoire('compte_cartes'))] : []),
     ...(accessoire('de') ? [outilDes()] : []),
     ...(sablier ? [outilSablier(sablier)] : []),
     ...(accessoire('premier_joueur') && etat.joueurs.length > 1 ? [outilPremier()] : []));
@@ -490,10 +580,14 @@ $('ajout').addEventListener('submit', e => {
   e.preventDefault();
   if (ajouterJoueur($('nom').value.trim())) $('nom').value = '';
 });
+$('nouveau').addEventListener('click', () => ouvrirFormulaire());
+$('fiche-perso').addEventListener('submit', enregistrerJeu);
+$('fiche-perso').addEventListener('change', ajusterFormulaire);
+$('j-image').addEventListener('change', couleursDepuisImage);
 $('commencer').addEventListener('click', () => { volet = 'score'; aller('partie'); });
 for (const b of document.querySelectorAll('.retour')) b.addEventListener('click', reculer);
 $('effacer').addEventListener('click', e => confirmer(e.currentTarget, t('confirmerEffacement'), () => {
-  etat.scores[etat.jeu] = {}; cartes = []; messageScan = ''; razDes(); enregistrer(); dessinerPartie();
+  etat.scores[etat.jeu] = {}; cartes = []; messageCartes = ''; razDes(); enregistrer(); dessinerPartie();
   $('effacer').textContent = t('effacer');
 }));
 // Le doigt fait défiler les volets : l'onglet actif suit
@@ -508,7 +602,8 @@ addEventListener('hashchange', afficher);
 
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE) ?? localStorage.getItem(ANCIENNE_CLE)) }; } catch { /* première visite */ }
 // Une sauvegarde plus ancienne ne connaît pas tous les jeux
-for (const id of JEUX) etat.scores[id] ??= {};
+etat.perso ??= {};
+for (const id of listeJeux()) etat.scores[id] ??= {};
 afficher();
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
