@@ -91,6 +91,10 @@ tr.total th { font-size: 1.05rem; }
 /* Règles */
 #regles article { margin-bottom: .6rem; padding: .8rem 1rem; background: var(--carte); border-radius: 16px; }
 #regles p { margin: 0; white-space: pre-line; }
+#mon-pdf:empty { display: none; }
+#mon-pdf a:not(.bouton) { color: var(--accent); font-weight: 700; }
+a.bouton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .45rem 1.2rem; border-radius: 999px; background: var(--accent); color: var(--sur-accent); font-weight: 700; text-decoration: none; }
+#mon-pdf p { overflow-wrap: anywhere; }
 #regles p.source { font-size: .85rem; margin-bottom: .6rem; }
 #regles a { color: var(--accent); }
 #note { font-size: .85rem; color: var(--doux); }
