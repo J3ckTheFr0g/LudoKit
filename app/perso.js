@@ -12,11 +12,11 @@ export function creerFiche(id, v) {
   const categorie = (libelle, i) => ({ id: `c${i}`, libelle: meme(libelle), calcul: 'points', libre: true });
   let score;
   if (v.type === 'cooperatif') score = { mode: 'cooperatif' };
-  else if (v.type === 'manches') {
-    const seuil = entre(v.seuil, 1, 100000, null);
-    score = { mode: 'competitif', victoire, manches: true, ...(seuil ? { fin: { total_depasse: seuil } } : {}), categories: [categorie('Score', 0)] };
+  else if (v.type !== 'categories') {
+    const seuil = entre(v.seuil, 1, 100000, null), nbManches = entre(v.manches, 1, 50, null);
+    score = { mode: 'competitif', victoire, manches: true, ...(nbManches ? { nbManches } : {}), ...(seuil ? { fin: { total_depasse: seuil } } : {}), categories: [categorie('Score', 0)] };
   } else {
-    const lignes = v.type === 'categories' ? String(v.categories ?? '').split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 30) : [];
+    const lignes = String(v.categories ?? '').split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 30);
     score = { mode: 'competitif', victoire, categories: (lignes.length ? lignes : ['Score']).map(categorie) };
   }
   const accessoires = [];
@@ -27,5 +27,15 @@ export function creerFiche(id, v) {
   const notes = String(v.notes ?? '').trim().slice(0, 4000);
   const resume = notes ? [{ titre: nom, texte: notes }] : [];
   // Les valeurs saisies sont gardées pour pouvoir rouvrir le formulaire
-  return { format: 2, id, perso: true, affichage: meme(nom), joueurs: { min, max }, couleurs, score, accessoires, resume: meme(resume), saisie: { ...v, nom, min, max, couleurs } };
+  return { format: 2, id, perso: true, affichage: meme(nom), joueurs: { min, max }, couleurs, score, accessoires, resume: meme(resume), saisie: { ...v, type: ['categories', 'cooperatif'].includes(v.type) ? v.type : 'manches', nom, min, max, couleurs } };
+}
+
+// Les jeux créés avec « un score par joueur » passent aux manches, le score saisi devenant la première
+export function migrer(etat) {
+  for (const [id, fiche] of Object.entries(etat.perso)) {
+    if (fiche.saisie?.type !== 'total') continue;
+    etat.perso[id] = creerFiche(id, fiche.saisie);
+    for (const s of Object.values(etat.scores[id] ?? {}))
+      if (Number.isInteger(s?.c0)) { s.m = [s.c0]; delete s.c0; }
+  }
 }

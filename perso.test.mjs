@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerFiche, PALETTE } from './app/perso.js';
+import { creerFiche, migrer, PALETTE } from './app/perso.js';
 import { classer } from './app/calcul.js';
 
 const base = { nom: 'Skyjo', min: '2', max: '8', type: 'manches', victoire: 'min', seuil: '100', premier: true };
@@ -18,4 +18,10 @@ test('les valeurs absentes ou hors bornes sont corrigées', () => {
   const f = creerFiche('p-3', { nom: 'Y', min: '5', max: '2', des: true, nbDes: '99', faces: '', couleurs: ['rouge'] });
   assert.deepEqual([f.joueurs, f.accessoires[0].quantite, f.accessoires[0].faces.length, f.couleurs], [{ min: 5, max: 5 }, 10, 6, PALETTE]);
   assert.throws(() => creerFiche('p-4', { nom: '  ' }));
+});
+test('« un score par joueur » devient des manches sans perdre les scores', () => {
+  const etat = { perso: { u: { saisie: { nom: 'Uno', type: 'total' } } }, scores: { u: { Nico: { c0: 8 }, Lorso: { c0: 32 } } } };
+  migrer(etat);
+  assert.equal(etat.perso.u.score.manches, true);
+  assert.deepEqual(etat.scores.u, { Nico: { m: [8] }, Lorso: { m: [32] } });
 });
