@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LudoKit</title>
 <meta name="theme-color" content="#23265c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,9 +17,14 @@
     <div class="contenu">
       <h2 data-t="choisir"></h2>
       <div id="reprise"></div>
+      <div id="outils-liste">
+        <input id="cherche-jeu" type="search" autocomplete="off" enterkeyhint="search">
+        <div id="vues" class="rangee" role="group"></div>
+      </div>
       <div id="liste-jeux" class="pile"></div>
+      <div id="aucun-jeu" class="rangee centre" role="status"></div>
       <button type="button" id="nouveau" class="large" data-t="ajouterJeu"></button>
-      <div class="rangee centre"><button type="button" id="apparence-accueil" data-t="apparenceAccueil"></button></div>
+      <div class="rangee centre"><button type="button" id="mes-joueurs" data-t="mesJoueurs"></button><button type="button" id="apparence-accueil" data-t="apparenceAccueil"></button></div>
     </div>
   </section>
 
@@ -30,6 +35,7 @@
       <ul id="joueurs" class="pile"></ul>
       <form id="ajout"><input id="nom" maxlength="14" autocomplete="off"><button class="plein" data-t="ajouter"></button></form>
       <p id="effectif" role="status"></p>
+      <div class="rangee centre"><button type="button" id="regler-joueurs" data-t="reglerJoueurs"></button></div>
       <div id="profils"></div>
     </div>
     <footer class="pied"><button type="button" id="commencer" class="plein large" data-t="ouvrirFiche"></button><div id="gestion" class="rangee"></div></footer>
@@ -82,6 +88,15 @@
         <div class="rangee"><input id="c1" type="color"><input id="c2" type="color"><input id="c3" type="color"></div>
       </fieldset>
       <div class="rangee centre"><button type="button" id="a-origine" data-t="origine"></button></div>
+    </div>
+  </section>
+
+  <section id="ecran-profils" class="ecran" hidden>
+    <header class="barre"><button type="button" class="retour">‹</button><h1 data-t="mesJoueurs"></h1></header>
+    <div class="contenu">
+      <ul id="liste-profils" class="pile"></ul>
+      <form id="ajout-profil" class="rangee-saisie"><input id="nom-profil" maxlength="14" autocomplete="off"><button class="plein" data-t="ajouter"></button></form>
+      <p id="etat-profil" role="status"></p>
     </div>
   </section>
 

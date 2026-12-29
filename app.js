@@ -3,6 +3,8 @@ import { calculs, classer, lancer, auHasard, tetesDeBoeuf, lisible } from './cal
 import { fiches } from './fiches.js';
 import { langues } from './langues.js';
 import { creerFiche, migrer, PALETTE } from './perso.js';
+import { DESSINS } from './avatars.js';
+import { creerSablier, animerDe } from './animations.js';
 import { troisCouleurs } from './couleurs.js';
 import { preparer, chercher, reduire } from './recherche.js';
 import { chercherEnLigne } from './enligne.js';
@@ -26,7 +28,7 @@ const bouton = (texte, action, props = {}) => {
   b.addEventListener('click', () => action(b));
   return b;
 };
-const neuf = () => ({ perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
+const neuf = () => ({ vue: 'grandes', avatars: {}, perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
   scores: { yam: {}, 'color-words': {}, '6-qui-prend': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
@@ -48,7 +50,7 @@ const accessoire = type => fiche().accessoires.find(a => a.type === type);
 const aDesOutils = () => fiche().accessoires.some(a => OUTILS.includes(a.type));
 
 // ---------- Navigation : l'adresse porte l'écran, le bouton retour du téléphone fonctionne ----------
-const ecranCourant = () => ['joueurs', 'partie', 'nouveau', 'apparence'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
+const ecranCourant = () => ['joueurs', 'partie', 'nouveau', 'apparence', 'profils'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
 const aller = nom => { profondeur++; location.hash = nom; };
 function reculer() {
   if (profondeur > 0) { profondeur--; history.back(); }
@@ -60,14 +62,15 @@ function afficher() {
   if (etat.cible !== ACCUEIL && !trouver(etat.cible)) etat.cible = ACCUEIL;
   let ecran = ecranCourant();
   if (ecran === 'partie' && !effectifValide()) ecran = 'joueurs';
-  for (const nom of ['jeux', 'joueurs', 'partie', 'nouveau', 'apparence']) $(`ecran-${nom}`).hidden = nom !== ecran;
-  habiller(ecran === 'nouveau' ? null : ecran === 'jeux' ? ACCUEIL : ecran === 'apparence' ? etat.cible : etat.jeu);
+  for (const nom of ['jeux', 'joueurs', 'partie', 'nouveau', 'apparence', 'profils']) $(`ecran-${nom}`).hidden = nom !== ecran;
+  habiller(ecran === 'nouveau' ? null : ecran === 'jeux' || ecran === 'profils' ? ACCUEIL : ecran === 'apparence' ? etat.cible : etat.jeu);
   if (ecran !== 'partie') { arreterSablier(); restant = null; couperSecousse('inactive'); }
   traduirePage();
   if (ecran === 'jeux') dessinerJeux();
   else if (ecran === 'joueurs') dessinerJoueurs();
   else if (ecran === 'nouveau') dessinerNouveau();
   else if (ecran === 'apparence') dessinerApparence();
+  else if (ecran === 'profils') dessinerProfils();
   else dessinerPartie();
 }
 
@@ -77,6 +80,10 @@ function traduirePage() {
   for (const n of document.querySelectorAll('.retour')) n.ariaLabel = t('retour');
   $('nom').placeholder = t('prenom');
   $('nom').ariaLabel = t('prenomJoueur');
+  $('nom-profil').placeholder = t('prenom');
+  $('nom-profil').ariaLabel = t('prenomJoueur');
+  $('cherche-jeu').placeholder = t('chercherJeu');
+  $('cherche-jeu').ariaLabel = t('chercherJeu');
   $('langues').ariaLabel = t('langue');
   $('langues').replaceChildren(...Object.keys(langues).map(code =>
     bouton(code.toUpperCase(), () => { etat.langue = code; enregistrer(); afficher(); }, { lang: code, ariaPressed: String(etat.langue === code) })));
@@ -179,8 +186,25 @@ function choisirJeu(id) {
     etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 }; enregistrer(); aller('joueurs');
 }
 
+const VUES = ['grandes', 'liste', 'grille'];
+// Les jeux dont le nom, dans une langue ou l'autre, contient tous les mots cherchés
+function jeuxCherches() {
+  const mots = reduire($('cherche-jeu').value).split(' ').filter(Boolean);
+  return listeJeux().filter(id => {
+    const noms = reduire(Object.values(trouver(id).affichage).join(' '));
+    return mots.every(m => noms.includes(m));
+  });
+}
+
 function dessinerJeux() {
-  const ids = listeJeux();
+  const ids = jeuxCherches(), saisie = $('cherche-jeu').value.trim();
+  $('liste-jeux').className = `pile vue-${etat.vue}`;
+  $('vues').ariaLabel = t('vue');
+  $('vues').replaceChildren(...VUES.map(v => bouton(t(`vue_${v}`), () => { etat.vue = v; enregistrer(); dessinerJeux(); }, { ariaPressed: String(etat.vue === v) })));
+  // Un jeu absent de la ludothèque peut être ajouté sans ressaisir son nom
+  $('aucun-jeu').replaceChildren(...(ids.length ? [] : [el('p', {}, t('aucunJeu')), bouton(t('ajouterNomme', { nom: saisie }), () => {
+    ouvrirFormulaire(); $('j-nom').value = saisie.slice(0, 40); proposer();
+  }, { className: 'plein' })]));
   $('liste-jeux').replaceChildren(...ids.map(id =>
     bouton('', () => choisirJeu(id), { className: `boite ${id}` })).map((b, i) => {
     const id = ids[i];
@@ -205,7 +229,12 @@ function dessinerJoueurs() {
   $('titre-joueurs').textContent = lib(fiche().affichage);
   $('joueurs').replaceChildren(...etat.joueurs.map(j => {
     const connu = etat.profils.includes(j);
-    return el('li', {}, el('b', {}, j),
+    const rond = bouton('', () => {
+      if (!etat.profils.includes(j)) etat.profils.push(j);
+      enregistrer(); ouvrirProfils(j);
+    }, { className: 'bouton-avatar', ariaLabel: t('changerAvatar', { nom: j }) });
+    rond.append(avatar(j));
+    return el('li', {}, rond, el('b', {}, j),
       bouton(t(connu ? 'memorise' : 'memoriser'), () => {
         etat.profils = connu ? etat.profils.filter(x => x !== j) : [...etat.profils, j];
         enregistrer(); dessinerJoueurs();
@@ -232,6 +261,89 @@ function dessinerJoueurs() {
 }
 
 const effectifValide = () => etat.joueurs.length >= fiche().joueurs.min && etat.joueurs.length <= fiche().joueurs.max;
+
+// ---------- Joueurs mémorisés et avatars ----------
+// Un dessin de la série, une image choisie, ou à défaut l'initiale
+const dessin = d => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(d.svg)}`;
+function avatar(nom) {
+  const a = etat.avatars[nom], d = DESSINS.find(x => `av:${x.id}` === a);
+  if (d || a?.startsWith('data:image/jpeg;base64,')) return el('img', { className: 'avatar', src: d ? dessin(d) : a, alt: '' });
+  return el('span', { className: 'avatar initiale', ariaHidden: 'true' }, [...nom][0].toUpperCase());
+}
+let choixOuvert = null;
+
+const nomLibre = nom => !!nom && !(nom in {}) && !etat.profils.includes(nom) && !etat.joueurs.includes(nom);
+
+// Le nom sert de clé : scores, joueurs de la partie et avatar suivent
+function renommer(ancien, nouveau) {
+  const changer = x => x === ancien ? nouveau : x;
+  etat.profils = etat.profils.map(changer);
+  etat.joueurs = etat.joueurs.map(changer);
+  for (const objet of [etat.avatars, ...Object.values(etat.scores)])
+    if (ancien in objet) { objet[nouveau] = objet[ancien]; delete objet[ancien]; }
+  if (choixOuvert === ancien) choixOuvert = nouveau;
+}
+
+function choisirAvatar(nom, valeur) {
+  if (valeur) etat.avatars[nom] = valeur; else delete etat.avatars[nom];
+  choixOuvert = null; enregistrer(); dessinerProfils();
+}
+
+// Photo ou image : carré central réduit, gardé sur l'appareil
+async function avatarDepuisImage(nom, champ) {
+  const fichier = champ.files[0];
+  champ.value = '';
+  if (!fichier) return;
+  try {
+    const image = await createImageBitmap(fichier), c = Math.min(image.width, image.height);
+    const toile = Object.assign(document.createElement('canvas'), { width: 128, height: 128 });
+    toile.getContext('2d').drawImage(image, (image.width - c) / 2, (image.height - c) / 2, c, c, 0, 0, 128, 128);
+    choisirAvatar(nom, toile.toDataURL('image/jpeg', .8));
+  } catch { $('etat-profil').textContent = t('imageIllisible'); }
+}
+
+function choixAvatar(nom) {
+  const fichier = (libelle, capture) => {
+    const champ = el('input', { type: 'file', accept: 'image/*' });
+    if (capture) champ.setAttribute('capture', capture);
+    champ.addEventListener('change', () => avatarDepuisImage(nom, champ));
+    return el('label', { className: 'fichier' }, el('span', {}, libelle), champ);
+  };
+  return el('div', { className: 'choix-avatar' },
+    el('div', { className: 'rangee centre' }, ...DESSINS.map(d => {
+      const b = bouton('', () => choisirAvatar(nom, `av:${d.id}`), { className: 'dessin', ariaLabel: d[etat.langue], title: d[etat.langue], ariaPressed: String(etat.avatars[nom] === `av:${d.id}`) });
+      b.append(el('img', { src: dessin(d), alt: '' }));
+      return b;
+    })),
+    fichier(t('prendrePhoto'), 'user'), fichier(t('choisirImage')),
+    bouton(t('sansAvatar'), () => choisirAvatar(nom, null)));
+}
+
+const ouvrirProfils = (nom = null) => { choixOuvert = nom; $('etat-profil').textContent = ''; aller('profils'); };
+
+function dessinerProfils() {
+  $('liste-profils').replaceChildren(...etat.profils.map(nom => {
+    const champ = el('input', { className: 'nom', value: nom, maxLength: 14, ariaLabel: t('renommer', { nom }) });
+    champ.addEventListener('change', () => {
+      const nouveau = champ.value.trim();
+      $('etat-profil').textContent = '';
+      if (nouveau === nom) return;
+      if (nomLibre(nouveau)) { renommer(nom, nouveau); enregistrer(); }
+      else $('etat-profil').textContent = t('nomPris');
+      dessinerProfils();
+    });
+    return el('li', {},
+      el('div', { className: 'ligne' },
+        bouton('', () => { choixOuvert = choixOuvert === nom ? null : nom; dessinerProfils(); }, { className: 'bouton-avatar', ariaLabel: t('changerAvatar', { nom }), ariaExpanded: String(choixOuvert === nom) }),
+        champ,
+        bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
+          etat.profils = etat.profils.filter(x => x !== nom); delete etat.avatars[nom]; enregistrer(); dessinerProfils();
+        }), { ariaLabel: t('oublier', { nom }) })),
+      ...(choixOuvert === nom ? [choixAvatar(nom)] : []));
+  }));
+  [...$('liste-profils').querySelectorAll('.bouton-avatar')].forEach((b, i) => b.append(avatar(etat.profils[i])));
+  if (!etat.profils.length) $('liste-profils').replaceChildren(el('li', {}, t('aucunProfil')));
+}
 
 // ---------- Ajouter ou modifier un jeu ----------
 const CHAMPS = ['nom', 'min', 'max', 'type', 'victoire', 'manches', 'seuil', 'categories', 'nbDes', 'faces', 'secondes', 'notes'];
@@ -587,7 +699,7 @@ function reglerManches(valeur) {
 function dessinerManches() {
   const lignes = remplies();
   $('grille').replaceChildren(
-    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
+    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, ...(etat.avatars[j] ? [avatar(j)] : []), j)))),
     el('tbody', {}, ...Array.from({ length: lignes }, (_, n) => ligneManche(n)),
       el('tr', { className: 'total' }, el('th', {}, t('total')), ...etat.joueurs.map((_, i) => el('td', { id: `total-${i}` })))));
   const champ = el('input', { id: 'nb-manches', type: 'number', inputMode: 'numeric', min: 1, max: 50, value: prevues() || '', placeholder: t('libre') });
@@ -623,7 +735,7 @@ function dessinerGrille() {
   if (fiche().score.mode === 'cooperatif') return dessinerCooperatif();
   if (fiche().score.manches) return dessinerManches();
   $('grille').replaceChildren(
-    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, j)))),
+    el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, ...(etat.avatars[j] ? [avatar(j)] : []), j)))),
     el('tbody', {},
       ...categories().map(c => el('tr', { className: c.calcul === 'bonus_seuil' ? 'bonus' : '' }, el('th', {}, lib(c.libelle)),
         ...etat.joueurs.map((j, i) => el('td', {}, c.calcul === 'bonus_seuil' ? el('span', { id: `${c.id}-${i}` }) : caseSaisie(c, j))))),
@@ -641,7 +753,7 @@ function outilDes() {
   const d = etat.des, acc = accessoire('de'), limite = acc.lancers ?? Infinity;
   const des = d.valeurs.map((v, i) => bouton('', () => { d.gardes[i] = !d.gardes[i]; enregistrer(); dessinerOutils(); },
     { className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers, ariaLabel: t('de', { n: i + 1, v }) + (d.gardes[i] ? t('garde') : '') }));
-  des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(acc.faces.length <= 6 ? face(d.valeurs[i]) : el('span', { className: 'face chiffre' }, String(d.valeurs[i]))); });
+  des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(faceDe(acc, d.valeurs[i])); });
   const zone = el('div', { className: 'outil' }, el('h2', {}, t('des')), el('div', { className: 'des' }, ...des),
     el('div', { className: 'rangee' },
       bouton(d.lancers >= limite ? t('plusDeLancer') : limite === Infinity ? t('lancerLibre') : t('lancer', { n: d.lancers + 1 }), jeter, { id: 'jet', className: 'plein', disabled: d.lancers >= limite }),
@@ -662,7 +774,13 @@ function jeter() {
   const tirage = lancer(acc);
   d.valeurs = d.valeurs.map((v, i) => d.gardes[i] ? v : tirage[i]);
   d.lancers++; enregistrer(); dessinerOutils();
+  // Seuls les dés libres roulent : les dés gardés restent posés
+  document.querySelectorAll('#volet-outils .de').forEach((b, i) => {
+    if (!d.gardes[i]) animerDe(b, { faces: acc.faces, delai: i * 40, rendre: v => faceDe(acc, v) });
+  });
 }
+// Des points jusqu'à 6 faces, un nombre au-delà
+const faceDe = (acc, v) => acc.faces.length <= 6 ? face(v) : el('span', { className: 'face chiffre' }, String(v));
 
 // Deux variations brusques rapprochées font une secousse ; une pause évite les lancers en rafale
 function mouvement(e) {
@@ -718,8 +836,8 @@ function battre() {
 function outilSablier(acc) {
   const total = acc.secondes * 1000;
   restant ??= total;
-  const temps = el('div', { role: 'timer' });
-  const anneau = el('div', { className: 'anneau' }, temps);
+  const temps = el('div', { className: 'temps', role: 'timer' });
+  const verre = creerSablier();
   const marche = bouton('', () => {
     if (minuterie) { restant = Math.max(0, finSablier - Date.now()); arreterSablier(); }
     else {
@@ -731,14 +849,14 @@ function outilSablier(acc) {
   afficherSablier = () => {
     const s = Math.ceil(restant / 1000);
     temps.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    anneau.style.setProperty('--part', `${restant / total * 100}%`);
-    anneau.classList.toggle('fini', restant === 0);
+    verre.maj(restant / total, !!minuterie);
+    temps.classList.toggle('fini', restant === 0);
     marche.textContent = t(minuterie ? 'pause' : 'demarrer');
     marche.disabled = restant === 0;
   };
   afficherSablier();
-  return el('div', { className: 'outil' }, el('h2', {}, t('sablier', { n: acc.secondes })), anneau,
-    el('div', { className: 'rangee' }, marche, bouton(t('retourner'), () => { arreterSablier(); restant = total; afficherSablier(); })));
+  return el('div', { className: 'outil' }, el('h2', {}, t('sablier', { n: acc.secondes })), verre.noeud, temps,
+    el('div', { className: 'rangee' }, marche, bouton(t('retourner'), () => { arreterSablier(); restant = total; afficherSablier(); verre.retourner(); })));
 }
 
 function outilPremier() {
@@ -803,6 +921,16 @@ $('ajout').addEventListener('submit', e => {
   if (ajouterJoueur($('nom').value.trim())) $('nom').value = '';
 });
 $('nouveau').addEventListener('click', () => ouvrirFormulaire());
+$('cherche-jeu').addEventListener('input', dessinerJeux);
+for (const id of ['mes-joueurs', 'regler-joueurs']) $(id).addEventListener('click', () => ouvrirProfils());
+$('ajout-profil').addEventListener('submit', e => {
+  e.preventDefault();
+  const nom = $('nom-profil').value.trim();
+  if (!nom) return;
+  // Un joueur de la partie en cours peut aussi être mémorisé d'ici
+  if (etat.profils.includes(nom) || nom in {}) { $('etat-profil').textContent = t('nomPris'); return; }
+  etat.profils.push(nom); $('nom-profil').value = ''; $('etat-profil').textContent = ''; enregistrer(); dessinerProfils();
+});
 $('fiche-perso').addEventListener('submit', enregistrerJeu);
 $('fiche-perso').addEventListener('change', ajusterFormulaire);
 $('j-nom').addEventListener('input', proposer);
@@ -827,6 +955,8 @@ $('volets').addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('resize', () => { if (!$('ecran-partie').hidden && !document.activeElement?.matches('input, select')) montrerVolet(volet, false); });
 addEventListener('hashchange', afficher);
+// Safari ignore le réglage de la page : le pincement est aussi refusé ici
+addEventListener('gesturestart', e => e.preventDefault());
 
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE) ?? localStorage.getItem(ANCIENNE_CLE)) }; } catch { /* première visite */ }
 // Une sauvegarde plus ancienne ne connaît pas tous les jeux
@@ -834,6 +964,7 @@ etat.perso ??= {};
 etat.apparences ??= {};
 etat.nbManches ??= {};
 etat.fins ??= {};
+etat.avatars ??= {};
 etat.victoires ??= {};
 migrer(etat);
 for (const id of listeJeux()) etat.scores[id] ??= {};
