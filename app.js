@@ -181,7 +181,7 @@ function montrerPropositions(liste) {
   $('j-propositions').replaceChildren(...liste.map(j => {
     const joueurs = j.min && j.max ? t('nJoueurs', { n: j.min === j.max ? j.min : `${j.min}–${j.max}` }) : '';
     const li = el('li', { role: 'option' }, bouton(j.nom, () => reprendreJeu(j)));
-    li.firstChild.append(el('small', {}, [j.an || '', joueurs].filter(Boolean).join(' · ')));
+    li.firstChild.append(el('small', {}, [j.an || '', joueurs, j.duree ? `${j.duree} min` : '', j.age ? `${j.age}+` : ''].filter(Boolean).join(' · ')));
     return li;
   }));
   $('j-propositions').hidden = !liste.length;
@@ -195,13 +195,17 @@ async function proposer() {
   if ($('j-nom').value === saisie) montrerPropositions(chercher(tous, saisie, etat.langue));
 }
 
-// Le catalogue ne connaît que le nom et le nombre de joueurs : le reste se règle à la main
+// Le catalogue ne dit pas comment compter les points, hormis pour les jeux coopératifs
 function reprendreJeu(j) {
   $('j-nom').value = j.nom.slice(0, 40);
   const connu = j.min && j.max;
   $('j-min').value = connu ? Math.min(20, j.min) : 2;
   $('j-max').value = connu ? Math.min(20, j.max) : 6;
-  montrerPropositions([]);
+  // Un choix précédent ne doit pas laisser son mode coopératif ou ses dés
+  if (j.cooperatif) $('j-type').value = 'cooperatif';
+  else if ($('j-type').value === 'cooperatif') $('j-type').value = 'total';
+  $('j-des').checked = j.des;
+  ajusterFormulaire(); montrerPropositions([]);
   $('etat-nom').textContent = t(connu ? 'jeuTrouve' : 'jeuSansJoueurs');
 }
 
