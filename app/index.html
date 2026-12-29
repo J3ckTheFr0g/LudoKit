@@ -37,7 +37,9 @@
   <section id="ecran-nouveau" class="ecran" hidden>
     <header class="barre"><button type="button" class="retour">‹</button><h1 id="titre-nouveau"></h1></header>
     <form id="fiche-perso" class="contenu" novalidate>
-      <label><span data-t="nomJeu"></span><input id="j-nom" maxlength="40" autocomplete="off"></label>
+      <label><span data-t="nomJeu"></span><input id="j-nom" maxlength="40" autocomplete="off" autocapitalize="words" role="combobox" aria-autocomplete="list" aria-controls="j-propositions" aria-expanded="false"></label>
+      <ul id="j-propositions" role="listbox" hidden></ul>
+      <p id="etat-nom" role="status"></p>
       <div class="deux">
         <label><span data-t="joueursMin"></span><input id="j-min" type="number" inputmode="numeric" min="1" max="20" value="2"></label>
         <label><span data-t="joueursMax"></span><input id="j-max" type="number" inputmode="numeric" min="1" max="20" value="6"></label>

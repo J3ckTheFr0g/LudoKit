@@ -4,6 +4,7 @@ import { fiches } from './fiches.js';
 import { langues } from './langues.js';
 import { creerFiche, PALETTE } from './perso.js';
 import { troisCouleurs } from './couleurs.js';
+import { preparer, chercher } from './recherche.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
 const FOURNIS = ['yam', 'color-words', '6-qui-prend'];
@@ -170,6 +171,40 @@ const CHAMPS = ['nom', 'min', 'max', 'type', 'victoire', 'seuil', 'categories', 
 const COCHES = ['des', 'sablier', 'premier'];
 let edite = null;
 
+// ---------- Aide à la saisie du nom ----------
+// Le catalogue n'est lu qu'à la première ouverture du formulaire
+let catalogue = null;
+const chargerCatalogue = () => catalogue ??= (globalThis.LIGNES_CATALOGUE ? Promise.resolve(globalThis.LIGNES_CATALOGUE) : fetch('catalogue.json').then(r => r.json()))
+  .then(preparer).catch(() => { catalogue = null; return []; });
+
+function montrerPropositions(liste) {
+  $('j-propositions').replaceChildren(...liste.map(j => {
+    const joueurs = j.min && j.max ? t('nJoueurs', { n: j.min === j.max ? j.min : `${j.min}–${j.max}` }) : '';
+    const li = el('li', { role: 'option' }, bouton(j.nom, () => reprendreJeu(j)));
+    li.firstChild.append(el('small', {}, [j.an || '', joueurs].filter(Boolean).join(' · ')));
+    return li;
+  }));
+  $('j-propositions').hidden = !liste.length;
+  $('j-nom').setAttribute('aria-expanded', String(!!liste.length));
+}
+
+async function proposer() {
+  $('etat-nom').textContent = '';
+  const saisie = $('j-nom').value, tous = await chargerCatalogue();
+  // La frappe a pu continuer pendant la lecture
+  if ($('j-nom').value === saisie) montrerPropositions(chercher(tous, saisie, etat.langue));
+}
+
+// Le catalogue ne connaît que le nom et le nombre de joueurs : le reste se règle à la main
+function reprendreJeu(j) {
+  $('j-nom').value = j.nom.slice(0, 40);
+  const connu = j.min && j.max;
+  $('j-min').value = connu ? Math.min(20, j.min) : 2;
+  $('j-max').value = connu ? Math.min(20, j.max) : 6;
+  montrerPropositions([]);
+  $('etat-nom').textContent = t(connu ? 'jeuTrouve' : 'jeuSansJoueurs');
+}
+
 // N'affiche que les réglages utiles au choix en cours
 function ajusterFormulaire() {
   const type = $('j-type').value;
@@ -190,6 +225,7 @@ function ouvrirFormulaire(id = null) {
   }
   (v?.couleurs ?? PALETTE).forEach((c, i) => { $(`j-c${i + 1}`).value = c; });
   $('etat-image').textContent = ''; $('erreur-perso').textContent = '';
+  $('etat-nom').textContent = ''; montrerPropositions([]); chargerCatalogue();
   ajusterFormulaire(); aller('nouveau');
 }
 
@@ -583,6 +619,8 @@ $('ajout').addEventListener('submit', e => {
 $('nouveau').addEventListener('click', () => ouvrirFormulaire());
 $('fiche-perso').addEventListener('submit', enregistrerJeu);
 $('fiche-perso').addEventListener('change', ajusterFormulaire);
+$('j-nom').addEventListener('input', proposer);
+$('j-nom').addEventListener('keydown', e => { if (e.key === 'Escape') montrerPropositions([]); });
 $('j-image').addEventListener('change', couleursDepuisImage);
 $('commencer').addEventListener('click', () => { volet = 'score'; aller('partie'); });
 for (const b of document.querySelectorAll('.retour')) b.addEventListener('click', reculer);
