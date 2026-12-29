@@ -1,3 +1,5 @@
+import { reglageConnu } from './reglages.js';
+
 // Fabrique la fiche d'un jeu ajouté par le joueur, au même format que les fiches fournies
 export const PALETTE = ['#3a3f94', '#e8a33d', '#2f9e8f'];
 
@@ -14,7 +16,7 @@ export function creerFiche(id, v) {
   if (v.type === 'cooperatif') score = { mode: 'cooperatif' };
   else if (v.type !== 'categories') {
     const seuil = entre(v.seuil, 1, 100000, null), nbManches = entre(v.manches, 1, 50, null);
-    score = { mode: 'competitif', victoire, manches: true, ...(nbManches ? { nbManches } : {}), ...(seuil ? { fin: { total_depasse: seuil } } : {}), categories: [categorie('Score', 0)] };
+    score = { mode: 'competitif', victoire, manches: true, ...(nbManches ? { nbManches } : {}), ...(seuil ? { fin: { total_atteint: seuil } } : {}), categories: [categorie('Score', 0)] };
   } else {
     const lignes = String(v.categories ?? '').split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 30);
     score = { mode: 'competitif', victoire, categories: (lignes.length ? lignes : ['Score']).map(categorie) };
@@ -33,8 +35,17 @@ export function creerFiche(id, v) {
 // Les jeux créés avec « un score par joueur » passent aux manches, le score saisi devenant la première
 export function migrer(etat) {
   for (const [id, fiche] of Object.entries(etat.perso)) {
-    if (fiche.saisie?.type !== 'total') continue;
-    etat.perso[id] = creerFiche(id, fiche.saisie);
+    const s = fiche.saisie;
+    if (!s) continue;
+    // Ancien seuil « au-delà de » : il devient le total atteint
+    const ancienSeuil = fiche.score?.fin?.total_depasse;
+    if (ancienSeuil) etat.perso[id] = creerFiche(id, { ...s, seuil: ancienSeuil + 1 });
+    // Un jeu connu enregistré sans fin de partie reçoit une fois celle de sa règle
+    const connu = reglageConnu(s.nom);
+    if (connu && !s.regleVue && !s.seuil && !['categories', 'cooperatif'].includes(s.type))
+      etat.perso[id] = creerFiche(id, { ...etat.perso[id].saisie, regleVue: true, victoire: connu.victoire, seuil: connu.fin ?? '' });
+    if (s.type !== 'total') continue;
+    etat.perso[id] = creerFiche(id, etat.perso[id].saisie);
     for (const s of Object.values(etat.scores[id] ?? {}))
       if (Number.isInteger(s?.c0)) { s.m = [s.c0]; delete s.c0; }
   }
