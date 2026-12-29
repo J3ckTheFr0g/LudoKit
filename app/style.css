@@ -123,6 +123,7 @@ thead th { border-bottom: 4px solid var(--c2); }
 #j-propositions { margin: -.5rem 0 0; padding: 0; list-style: none; background: var(--carte); border: 2px solid var(--trait); border-radius: 14px; overflow: hidden; flex: none; }
 #j-propositions li + li { border-top: 1px solid var(--trait); }
 #j-propositions button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .6rem; border: 0; border-radius: 0; text-align: left; }
+#j-propositions button.en-ligne { color: var(--accent); }
 #j-propositions small { color: var(--doux); font-weight: 400; white-space: nowrap; }
 #etat-nom { margin: 0; font-size: .9rem; color: var(--doux); }
 #etat-nom:empty, #j-propositions[hidden] { display: none; }

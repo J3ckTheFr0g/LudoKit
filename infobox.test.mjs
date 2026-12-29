@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lireInfobox, marques, accorder, COOPERATIF, DES } from './outils/infobox.mjs';
+import { lireInfobox, marques, accorder, COOPERATIF, DES } from './app/infobox.js';
 
 test('encadré français', () => {
   assert.deepEqual(lireInfobox('{{Infobox Jeu\n|joueurs mini=2  |joueurs maxi=5\n|âge mini=8\n|durée=env. 45 minutes\n}}'), { min: 2, max: 5, duree: 45, age: 8 });

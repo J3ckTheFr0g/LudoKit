@@ -2,7 +2,7 @@
 // et des encadrés de Wikipédia en français, anglais et allemand (CC BY-SA, faits seuls), pour l'aide à la saisie du nom d'un jeu.
 // À relancer de temps en temps : node outils/catalogue.mjs
 import { writeFileSync } from 'node:fs';
-import { lireInfobox, marques, accorder } from './infobox.mjs';
+import { lireInfobox, marques, accorder } from '../app/infobox.js';
 
 const attendre = s => new Promise(r => setTimeout(r, s * 1000));
 async function sparql(requete) {
