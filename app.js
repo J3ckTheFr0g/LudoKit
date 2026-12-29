@@ -28,7 +28,7 @@ const bouton = (texte, action, props = {}) => {
   b.addEventListener('click', () => action(b));
   return b;
 };
-const neuf = () => ({ vue: 'grandes', avatars: {}, perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
+const neuf = () => ({ nouvelle: false, vue: 'grandes', avatars: {}, perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
   scores: { yam: {}, 'color-words': {}, '6-qui-prend': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
@@ -50,7 +50,7 @@ const accessoire = type => fiche().accessoires.find(a => a.type === type);
 const aDesOutils = () => fiche().accessoires.some(a => OUTILS.includes(a.type));
 
 // ---------- Navigation : l'adresse porte l'écran, le bouton retour du téléphone fonctionne ----------
-const ecranCourant = () => ['joueurs', 'partie', 'nouveau', 'apparence', 'profils'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
+const ecranCourant = () => ['choix', 'joueurs', 'partie', 'nouveau', 'apparence', 'profils'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
 const aller = nom => { profondeur++; location.hash = nom; };
 function reculer() {
   if (profondeur > 0) { profondeur--; history.back(); }
@@ -62,11 +62,13 @@ function afficher() {
   if (etat.cible !== ACCUEIL && !trouver(etat.cible)) etat.cible = ACCUEIL;
   let ecran = ecranCourant();
   if (ecran === 'partie' && !effectifValide()) ecran = 'joueurs';
-  for (const nom of ['jeux', 'joueurs', 'partie', 'nouveau', 'apparence', 'profils']) $(`ecran-${nom}`).hidden = nom !== ecran;
+  if (ecran === 'choix' && !enCours(etat.jeu)) ecran = 'jeux';
+  for (const nom of ['jeux', 'choix', 'joueurs', 'partie', 'nouveau', 'apparence', 'profils']) $(`ecran-${nom}`).hidden = nom !== ecran;
   habiller(ecran === 'nouveau' ? null : ecran === 'jeux' || ecran === 'profils' ? ACCUEIL : ecran === 'apparence' ? etat.cible : etat.jeu);
   if (ecran !== 'partie') { arreterSablier(); restant = null; couperSecousse('inactive'); }
   traduirePage();
   if (ecran === 'jeux') dessinerJeux();
+  else if (ecran === 'choix') dessinerChoix();
   else if (ecran === 'joueurs') dessinerJoueurs();
   else if (ecran === 'nouveau') dessinerNouveau();
   else if (ecran === 'apparence') dessinerApparence();
@@ -183,7 +185,34 @@ function choisirJeu(id) {
   // Les dés repartent au nombre voulu par ce jeu
   const n = accessoire('de')?.quantite;
   if (n && (etat.des.valeurs.length !== n || etat.des.jeu !== id))
-    etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 }; enregistrer(); aller('joueurs');
+    etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 };
+  // Une partie commencée se reprend ou se remplace ; sinon on choisit directement les joueurs
+  if (enCours(id)) { enregistrer(); aller('choix'); }
+  else { nouvellePartie(); enregistrer(); aller('joueurs'); }
+}
+
+// ---------- Parties : chaque jeu garde la sienne, avec ses joueurs ----------
+const enCours = id => !!etat.parties[id]?.length && Object.keys(etat.scores[id] ?? {}).length > 0;
+// Personne à la table ; les anciens points ne sont effacés qu'à l'ouverture de la nouvelle feuille
+function nouvellePartie() { etat.joueurs = []; etat.nouvelle = true; }
+function reprendrePartie() { etat.joueurs = [...etat.parties[etat.jeu]]; etat.nouvelle = false; volet = 'score'; }
+
+function ouvrirFeuille() {
+  if (etat.nouvelle) {
+    etat.scores[etat.jeu] = {}; etat.nouvelle = false;
+    cartes = []; messageCartes = ''; premier = null; restant = null; razDes();
+  }
+  etat.parties[etat.jeu] = [...etat.joueurs];
+  enregistrer(); volet = 'score'; aller('partie');
+}
+
+function dessinerChoix() {
+  $('titre-choix').textContent = lib(fiche().affichage);
+  const reprise = bouton(t('reprendrePartie'), () => {
+    reprendrePartie(); enregistrer(); history.replaceState(null, '', '#joueurs'); aller('partie');
+  }, { className: 'plein large' });
+  const table = el('div', { className: 'rangee centre' }, ...etat.parties[etat.jeu].map(j => el('span', { className: 'attable' }, avatar(j), j)));
+  $('choix').replaceChildren(reprise, table, bouton(t('nouvellePartie'), () => { nouvellePartie(); enregistrer(); aller('joueurs'); }, { className: 'large' }));
 }
 
 const VUES = ['grandes', 'liste', 'grille'];
@@ -212,9 +241,8 @@ function dessinerJeux() {
     b.append(embleme(id), el('span', {}, el('strong', {}, lib(trouver(id).affichage)), el('span', {}, etat.perso[id] ? t('resume_perso', trouver(id).joueurs) : t(`resume_${id}`))));
     return b;
   }));
-  const commencee = etat.joueurs.length && Object.keys(etat.scores[etat.jeu] ?? {}).length;
-  $('reprise').replaceChildren(...(commencee ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
-    () => { volet = 'score'; aller('partie'); }, { className: 'large' })] : []));
+  $('reprise').replaceChildren(...(enCours(etat.jeu) ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
+    () => { reprendrePartie(); enregistrer(); aller('partie'); }, { className: 'large' })] : []));
 }
 
 // ---------- Écran 2 : les joueurs et leurs profils ----------
@@ -241,20 +269,19 @@ function dessinerJoueurs() {
       }, { ariaPressed: String(connu), ariaLabel: t(connu ? 'oublier' : 'memoriserNom', { nom: j }) }),
       bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
         etat.joueurs = etat.joueurs.filter(x => x !== j);
-        for (const s of Object.values(etat.scores)) delete s[j];
         enregistrer(); dessinerJoueurs();
       }), { ariaLabel: t('retirer', { nom: j }) }));
   }));
   const libres = etat.profils.filter(p => !etat.joueurs.includes(p));
   $('profils').replaceChildren(...(libres.length ? [el('h2', {}, t('profils')), ...libres.map(p => el('span', { className: 'profil' },
-    bouton(`+ ${p}`, () => ajouterJoueur(p), { ariaLabel: t('ajouterNom', { nom: p }) }),
+    ((b) => { b.prepend(avatar(p)); return b; })(bouton(`+ ${p}`, () => ajouterJoueur(p), { ariaLabel: t('ajouterNom', { nom: p }) })),
     bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
       etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
     }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
   $('gestion').replaceChildren(bouton(t('apparence'), () => ouvrirApparence(etat.jeu)), ...(fiche().perso ? [
     bouton(t('modifierJeu'), () => ouvrirFormulaire(etat.jeu)),
     bouton(t('supprimerJeu'), b => confirmer(b, t('confirmerRetrait'), () => {
-      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; oublierRegles(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
+      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.parties[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; oublierRegles(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
     }))] : []));
   $('commencer').disabled = !effectifValide();
   $('effectif').textContent = etat.joueurs.length && !effectifValide() ? t('tropDeJoueurs', { jeu: lib(fiche().affichage), ...fiche().joueurs }) : '';
@@ -279,6 +306,7 @@ function renommer(ancien, nouveau) {
   const changer = x => x === ancien ? nouveau : x;
   etat.profils = etat.profils.map(changer);
   etat.joueurs = etat.joueurs.map(changer);
+  for (const id of Object.keys(etat.parties)) etat.parties[id] = etat.parties[id].map(changer);
   for (const objet of [etat.avatars, ...Object.values(etat.scores)])
     if (ancien in objet) { objet[nouveau] = objet[ancien]; delete objet[ancien]; }
   if (choixOuvert === ancien) choixOuvert = nouveau;
@@ -465,6 +493,8 @@ function enregistrerJeu(e) {
   // La fiche fait de nouveau foi pour le nombre de manches
   delete etat.nbManches[id]; delete etat.fins[id]; delete etat.victoires[id];
   etat.perso[id] = nouvelle; etat.scores[id] ??= {};
+  // Un jeu neuf commence sans personne à la table
+  if (!edite) nouvellePartie();
   etat.jeu = id; etat.des.jeu = null; edite = null;
   const n = nouvelle.accessoires.find(a => a.type === 'de')?.quantite;
   if (n) etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 };
@@ -817,6 +847,19 @@ async function basculerSecousse() {
   setTimeout(() => { if (secousse === 'active' && !recu) { couperSecousse('indisponible'); dessinerOutils(); } }, 1500);
 }
 
+// Notes rondes, qui montent et s'éteignent en douceur
+function carillon(notes) {
+  if (!son) return;
+  notes.forEach((frequence, i) => {
+    const o = son.createOscillator(), volume = son.createGain(), depart = son.currentTime + i * .28;
+    o.type = 'sine'; o.frequency.value = frequence;
+    volume.gain.setValueAtTime(.0001, depart);
+    volume.gain.exponentialRampToValueAtTime(.16, depart + .06);
+    volume.gain.exponentialRampToValueAtTime(.0001, depart + 1.3);
+    o.connect(volume); volume.connect(son.destination); o.start(depart); o.stop(depart + 1.35);
+  });
+}
+
 function biper() {
   try { navigator.vibrate?.([200, 100, 200]); } catch { /* vibration refusée */ }
   if (!son) return;
@@ -828,8 +871,13 @@ function arreterSablier() { clearInterval(minuterie); minuterie = null; }
 
 // Le temps se mesure sur l'horloge : il reste juste si l'écran passe en arrière-plan
 function battre() {
+  const avant = restant, total = (accessoire('sablier')?.secondes ?? 0) * 1000;
   restant = Math.max(0, finSablier - Date.now());
+  const franchi = seuil => avant > seuil && restant <= seuil && restant > 0;
   if (!restant) { arreterSablier(); biper(); }
+  // Une note à la moitié, deux à dix secondes ; sur un sablier très court, seul le dernier rappel sonne
+  else if (total > 10000 && franchi(10000)) carillon([659, 784]);
+  else if (total > 20000 && franchi(total / 2)) carillon([523]);
   afficherSablier();
 }
 
@@ -940,7 +988,7 @@ for (const c of ['a-photo', 'a-image']) $(c).addEventListener('change', e => rep
 for (const i of [1, 2, 3]) $(`c${i}`).addEventListener('input', () => regler({ couleurs: [1, 2, 3].map(n => $(`c${n}`).value) }));
 $('a-origine').addEventListener('click', () => { oublierApparence(etat.cible); enregistrer(); $('etat-image').textContent = ''; habiller(etat.cible); dessinerApparence(); });
 $('apparence-accueil').addEventListener('click', () => ouvrirApparence(ACCUEIL));
-$('commencer').addEventListener('click', () => { volet = 'score'; aller('partie'); });
+$('commencer').addEventListener('click', ouvrirFeuille);
 for (const b of document.querySelectorAll('.retour')) b.addEventListener('click', reculer);
 $('effacer').addEventListener('click', e => confirmer(e.currentTarget, t('confirmerEffacement'), () => {
   etat.scores[etat.jeu] = {}; cartes = []; messageCartes = ''; razDes(); enregistrer(); dessinerPartie();
@@ -965,6 +1013,10 @@ etat.apparences ??= {};
 etat.nbManches ??= {};
 etat.fins ??= {};
 etat.avatars ??= {};
+// Sauvegarde d'avant les parties par jeu : les joueurs se retrouvent dans les scores
+etat.parties ??= Object.fromEntries(Object.entries(etat.scores)
+  .map(([id, s]) => [id, id === etat.jeu && etat.joueurs.length ? [...etat.joueurs] : Object.keys(s).filter(k => k !== 'issue')])
+  .filter(([id, j]) => j.length && Object.keys(etat.scores[id]).length));
 etat.victoires ??= {};
 migrer(etat);
 for (const id of listeJeux()) etat.scores[id] ??= {};
