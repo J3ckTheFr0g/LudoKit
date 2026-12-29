@@ -4,9 +4,9 @@ import { reduire } from './recherche.js';
 
 // Jeu de société, de cartes, de dés, de tuiles…
 const CLASSES = ['Q131436', 'Q142714', 'Q532716', 'Q1272194', 'Q788553'];
-const SUITE = { fr: 'jeu', en: 'game', de: 'Spiel' };
+export const SUITE = { fr: 'jeu', en: 'game', de: 'Spiel' };
 
-async function api(hote, parametres, lire) {
+export async function api(hote, parametres, lire) {
   const r = await lire(`https://${hote}/w/api.php?${new URLSearchParams({ ...parametres, format: 'json', formatversion: '2', origin: '*' })}`, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`${hote} : ${r.status}`);
   const j = await r.json();

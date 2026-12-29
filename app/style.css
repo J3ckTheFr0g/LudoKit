@@ -87,7 +87,9 @@ tr.total th { font-size: 1.05rem; }
 
 /* Règles */
 #regles article { margin-bottom: .6rem; padding: .8rem 1rem; background: var(--carte); border-radius: 16px; }
-#regles p { margin: 0; }
+#regles p { margin: 0; white-space: pre-line; }
+#regles p.source { font-size: .85rem; margin-bottom: .6rem; }
+#regles a { color: var(--accent); }
 #note { font-size: .85rem; color: var(--doux); }
 
 /* Outils */

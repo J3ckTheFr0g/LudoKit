@@ -7,7 +7,7 @@ const base = { nom: 'Skyjo', min: '2', max: '8', type: 'manches', victoire: 'min
 
 test('un jeu à manches garde son seuil et son sens de victoire', () => {
   const f = creerFiche('p-1', base);
-  assert.deepEqual([f.score.manches, f.score.fin.total_depasse, f.score.victoire, f.joueurs.max], [true, 100, 'min', 8]);
+  assert.deepEqual([f.score.manches, f.score.fin.total_atteint, f.score.victoire, f.joueurs.max], [true, 100, 'min', 8]);
 });
 test('les catégories saisies se calculent, négatifs compris', () => {
   const f = creerFiche('p-2', { nom: 'X', type: 'categories', categories: ' Routes \n\nMalus', victoire: 'max' });
@@ -24,4 +24,12 @@ test('« un score par joueur » devient des manches sans perdre les scores', () 
   migrer(etat);
   assert.equal(etat.perso.u.score.manches, true);
   assert.deepEqual(etat.scores.u, { Nico: { m: [8] }, Lorso: { m: [32] } });
+});
+test('un Uno enregistré sans fin reçoit 500 points une seule fois', () => {
+  const etat = { perso: { u: creerFiche('u', { nom: 'Uno', type: 'manches', victoire: 'max' }) }, scores: {} };
+  migrer(etat);
+  assert.equal(etat.perso.u.score.fin.total_atteint, 500);
+  etat.perso.u = creerFiche('u', { nom: 'Uno', type: 'manches', regleVue: true, seuil: '' });
+  migrer(etat);
+  assert.equal(etat.perso.u.score.fin, undefined);
 });
