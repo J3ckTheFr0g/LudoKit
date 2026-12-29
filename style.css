@@ -120,6 +120,12 @@ thead th { border-bottom: 4px solid var(--c2); }
 #fiche-perso input:not([type=checkbox]):not([type=color]):not([type=file]), #fiche-perso select, #fiche-perso textarea { width: 100%; min-height: 2.9rem; padding: .5rem .8rem; font: inherit; color: inherit; background: var(--carte); border: 2px solid var(--trait); border-radius: 14px; }
 #fiche-perso label.coche { flex-direction: row; align-items: center; gap: .6rem; min-height: 2.5rem; }
 .coche input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+#j-propositions { margin: -.5rem 0 0; padding: 0; list-style: none; background: var(--carte); border: 2px solid var(--trait); border-radius: 14px; overflow: hidden; flex: none; }
+#j-propositions li + li { border-top: 1px solid var(--trait); }
+#j-propositions button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .6rem; border: 0; border-radius: 0; text-align: left; }
+#j-propositions small { color: var(--doux); font-weight: 400; white-space: nowrap; }
+#etat-nom { margin: 0; font-size: .9rem; color: var(--doux); }
+#etat-nom:empty, #j-propositions[hidden] { display: none; }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 fieldset { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: .6rem .8rem .8rem; border: 1px solid var(--trait); border-radius: 16px; }
 legend { font-weight: 800; }
