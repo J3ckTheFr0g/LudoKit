@@ -4,7 +4,8 @@ import { fiches } from './fiches.js';
 import { langues } from './langues.js';
 import { creerFiche, PALETTE } from './perso.js';
 import { troisCouleurs } from './couleurs.js';
-import { preparer, chercher } from './recherche.js';
+import { preparer, chercher, reduire } from './recherche.js';
+import { chercherEnLigne } from './enligne.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
 const FOURNIS = ['yam', 'color-words', '6-qui-prend'];
@@ -177,22 +178,43 @@ let catalogue = null;
 const chargerCatalogue = () => catalogue ??= (globalThis.LIGNES_CATALOGUE ? Promise.resolve(globalThis.LIGNES_CATALOGUE) : fetch('catalogue.json').then(r => r.json()))
   .then(preparer).catch(() => { catalogue = null; return []; });
 
-function montrerPropositions(liste) {
-  $('j-propositions').replaceChildren(...liste.map(j => {
+function montrerPropositions(liste, enLigne = '') {
+  const lignes = liste.map(j => {
     const joueurs = j.min && j.max ? t('nJoueurs', { n: j.min === j.max ? j.min : `${j.min}–${j.max}` }) : '';
     const li = el('li', { role: 'option' }, bouton(j.nom, () => reprendreJeu(j)));
     li.firstChild.append(el('small', {}, [j.an || '', joueurs, j.duree ? `${j.duree} min` : '', j.age ? `${j.age}+` : ''].filter(Boolean).join(' · ')));
     return li;
-  }));
-  $('j-propositions').hidden = !liste.length;
-  $('j-nom').setAttribute('aria-expanded', String(!!liste.length));
+  });
+  // Rien d'envoyé sans cet appui : le nom ne part vers les sources qu'à la demande
+  if (enLigne) {
+    const li = el('li', { role: 'option' }, bouton(t('chercherEnLigne'), () => interroger(enLigne), { className: 'en-ligne' }));
+    li.firstChild.append(el('small', {}, 'Wikidata · Wikipédia'));
+    lignes.push(li);
+  }
+  $('j-propositions').replaceChildren(...lignes);
+  $('j-propositions').hidden = !lignes.length;
+  $('j-nom').setAttribute('aria-expanded', String(!!lignes.length));
+}
+
+async function interroger(saisie) {
+  montrerPropositions([]);
+  $('etat-nom').textContent = t('rechercheEnCours');
+  let liste = null;
+  try { liste = await chercherEnLigne(saisie, etat.langue); } catch { /* pas de réseau, ou sources muettes */ }
+  // Le nom a pu changer pendant l'attente
+  if ($('j-nom').value.trim() !== saisie) return;
+  $('etat-nom').textContent = t(!liste ? 'horsLigne' : liste.length ? 'choisissezResultat' : 'introuvable');
+  montrerPropositions(liste ?? [], liste ? '' : saisie);
 }
 
 async function proposer() {
   $('etat-nom').textContent = '';
   const saisie = $('j-nom').value, tous = await chargerCatalogue();
   // La frappe a pu continuer pendant la lecture
-  if ($('j-nom').value === saisie) montrerPropositions(chercher(tous, saisie, etat.langue));
+  if ($('j-nom').value !== saisie) return;
+  const liste = chercher(tous, saisie, etat.langue), nom = saisie.trim();
+  // La recherche en direct n'est proposée que si le catalogue n'a pas ce nom exact
+  montrerPropositions(liste, reduire(nom).length >= 3 && !liste.some(j => reduire(j.nom) === reduire(nom)) ? nom : '');
 }
 
 // Le catalogue ne dit pas comment compter les points, hormis pour les jeux coopératifs
