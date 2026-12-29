@@ -8,7 +8,7 @@ const fiches = Object.fromEntries(['yam', 'color-words', '6-qui-prend'].map(id =
 writeFileSync(ici('app/fiches.js'), `// Généré par construire.mjs\nexport const fiches = ${JSON.stringify(fiches)};\n`);
 
 // La version du cache change dès qu'un fichier change
-const fichiers = ['index.html', 'style.css', 'app.js', 'calcul.js', 'fiches.js', 'langues.js', 'perso.js', 'couleurs.js', 'recherche.js', 'infobox.js', 'enligne.js', 'reglages.js', 'regles.js', 'catalogue.json', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
+const fichiers = ['index.html', 'style.css', 'app.js', 'calcul.js', 'fiches.js', 'langues.js', 'perso.js', 'couleurs.js', 'recherche.js', 'avatars.js', 'animations.js', 'infobox.js', 'enligne.js', 'reglages.js', 'regles.js', 'catalogue.json', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 const version = createHash('sha256').update(Buffer.concat(fichiers.map(f => readFileSync(ici(`app/${f}`))))).digest('hex').slice(0, 10);
 writeFileSync(ici('app/sw.js'), `// Généré par construire.mjs : mise en cache pour l'usage hors ligne
 const CACHE = 'ludokit-${version}';
@@ -20,12 +20,12 @@ self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r
 // Aperçu autonome : mêmes sources, sans manifeste ni service worker
 const sansModules = f => lire(f).replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const corps = lire('app/index.html').match(/<main>[\s\S]*<\/main>/)[0];
-const script = ['app/calcul.js', 'app/fiches.js', 'app/langues.js', 'app/couleurs.js', 'app/recherche.js', 'app/infobox.js', 'app/enligne.js', 'app/reglages.js', 'app/perso.js', 'app/regles.js', 'app/app.js'].map(sansModules).join('\n');
+const script = ['app/calcul.js', 'app/fiches.js', 'app/avatars.js', 'app/animations.js', 'app/langues.js', 'app/couleurs.js', 'app/recherche.js', 'app/infobox.js', 'app/enligne.js', 'app/reglages.js', 'app/perso.js', 'app/regles.js', 'app/app.js'].map(sansModules).join('\n');
 writeFileSync(ici('dist/apercu.html'), `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LudoKit</title>
 <meta name="claude:search" content="LudoKit : on choisit un jeu (Yam, Color Words, 6 qui prend) ou on ajoute le sien, on ajoute les joueurs, puis on glisse entre les règles, la feuille de score et les outils (dés, sablier, tirage du premier joueur, comptage des cartes). Bilingue français et anglais.">
 <style>
