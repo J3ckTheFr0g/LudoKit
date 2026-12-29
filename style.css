@@ -233,3 +233,66 @@ thead th .avatar { display: block; width: 2.1rem; height: 2.1rem; margin: .15rem
 .attable { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .8rem .25rem .25rem; background: var(--carte); border-radius: 999px; font-weight: 700; }
 .profil button { display: inline-flex; align-items: center; gap: .4rem; }
 .profil .avatar { width: 1.9rem; height: 1.9rem; }
+
+/* Écran de victoire */
+.victoire { position: fixed; inset: 0; width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; margin: 0; padding: calc(.8rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(.8rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left)); border: 0; overflow: hidden; color: var(--texte); background: color-mix(in srgb, var(--c1, var(--accent)) 52%, #17122e); }
+.victoire[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.victoire::backdrop { background: #17122e; }
+.vic-rayons { position: absolute; top: 50%; left: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; border-radius: 50%; background: repeating-conic-gradient(#ffffff1f 0 9deg, #fff0 9deg 20deg); }
+.vic-pluie { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.vic-piece { position: absolute; top: 0; left: var(--x); width: var(--taille); height: var(--taille); transform: translate3d(0, var(--y), 0) rotate(var(--angle)); }
+.vic-piece svg { display: block; width: 100%; height: 100%; }
+.vic-carte { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .5rem; width: 100%; max-width: 24rem; max-height: 100%; padding: .9rem .9rem 1rem; text-align: center; background: var(--carte); border: 4px solid #2b2140; border-radius: 28px; box-shadow: 0 8px 0 #0005; }
+.vic-trophee { flex: none; width: auto; height: min(7.5rem, 17vh); }
+.vic-titre { flex: none; max-width: 100%; margin: 0; font-size: clamp(1.7rem, 9vw, 2.5rem); line-height: 1.1; color: var(--accent); overflow-wrap: anywhere; }
+.vic-joueurs { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: .5rem .4rem; width: 100%; min-height: 3.5rem; margin: 0; padding: .2rem; overflow-y: auto; list-style: none; }
+.vic-joueurs li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.vic-portrait { position: relative; display: block; padding-top: calc(var(--vic-avatar) * .36); }
+.vic-portrait .avatar { display: grid; width: var(--vic-avatar); height: var(--vic-avatar); font-size: calc(var(--vic-avatar) * .45); border: 3px solid #2b2140; box-shadow: 0 0 0 3px #ffd23f; }
+.vic-couronne { position: absolute; top: 0; left: 50%; z-index: 1; width: calc(var(--vic-avatar) * .68); height: calc(var(--vic-avatar) * .47); transform: translateX(-50%) rotate(-7deg); }
+.vic-nom { max-width: 100%; margin-top: .25rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.vic-seul { --vic-avatar: min(8rem, 19vh); }
+.vic-seul li { width: 100%; }
+.vic-seul .vic-nom { font-size: 1.6rem; }
+.vic-peu { --vic-avatar: min(4.4rem, 9vh); }
+.vic-peu li { width: calc(50% - .2rem); }
+.vic-peu .vic-nom { font-size: .92rem; }
+.vic-peu .vic-trophee { height: min(6.5rem, 13vh); }
+/* Au-delà de quatre : avatar et nom côte à côte, sur deux colonnes */
+.vic-foule { --vic-avatar: 2.3rem; }
+.vic-foule .vic-joueurs li { flex-direction: row; align-items: center; gap: .45rem; width: calc(50% - .2rem); text-align: left; }
+.vic-foule .vic-portrait { flex: none; }
+.vic-foule .vic-nom { display: -webkit-box; overflow: hidden; min-width: 0; margin: .5rem 0 0; font-size: .82rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.vic-foule .vic-trophee { height: min(5.5rem, 12vh); }
+.vic-detail { flex: none; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--doux); }
+.victoire .vic-fermer { flex: none; margin-top: .2rem; }
+
+/* Écran couché : trophée masqué pour laisser la place aux noms */
+@media (max-height: 30rem) {
+  .victoire .vic-trophee { display: none; }
+  .victoire { --vic-avatar: 2.4rem; }
+  .vic-carte { max-width: 36rem; gap: .25rem; padding-block: .5rem; }
+  .victoire .vic-titre { font-size: 1.6rem; }
+  .vic-peu .vic-joueurs li { flex-direction: row; justify-content: center; gap: .45rem; }
+  .vic-peu .vic-portrait { flex: none; }
+  .vic-seul { --vic-avatar: 6rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vic-rayons { animation: vic-tourne 40s linear infinite; }
+  .vic-pluie { animation: vic-devant 7s step-end; }
+  .vic-piece { opacity: 0; animation: vic-chute var(--duree) var(--attente) linear 3, vic-repos .6s calc(var(--duree) * 3 + var(--attente)) forwards; }
+  .vic-carte { animation: vic-entree .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+  .vic-trophee { animation: vic-danse 1.6s .5s ease-in-out 3; transform-origin: 50% 100%; }
+  .vic-joueurs li { animation: vic-entree .45s calc(.25s + var(--rang) * 70ms) cubic-bezier(.2, 1.6, .4, 1) both; }
+}
+@keyframes vic-devant { from { z-index: 2; } }
+@keyframes vic-tourne { to { transform: rotate(1turn); } }
+@keyframes vic-chute {
+  from { opacity: 1; transform: translate3d(0, -12vh, 0) rotate(0); }
+  to { opacity: 1; transform: translate3d(var(--chute-x), 112vh, 0) rotate(var(--tour)); }
+}
+/* Après la pluie, les pièces reviennent se poser sur les bords */
+@keyframes vic-repos { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vic-entree { from { opacity: 0; transform: scale(.6); } }
+@keyframes vic-danse { 20% { transform: rotate(-8deg) scale(1.05); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-3deg); } }

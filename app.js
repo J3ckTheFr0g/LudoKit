@@ -5,6 +5,7 @@ import { langues } from './langues.js';
 import { creerFiche, migrer, PALETTE } from './perso.js';
 import { DESSINS } from './avatars.js';
 import { creerSablier, animerDe } from './animations.js';
+import { feterVictoire } from './victoire.js';
 import { lireDocument, garderDocument, oublierDocument, liensRegle } from './documents.js';
 import { troisCouleurs } from './couleurs.js';
 import { preparer, chercher, reduire } from './recherche.js';
@@ -638,6 +639,7 @@ function majTotaux() {
   $('resultat').textContent = !complete ? t('provisoire')
     : etat.joueurs.length === 1 ? t('scoreFinal', { n: lignes[0].total })
     : gagnants.length > 1 ? t('egalite', { noms: gagnants.join(', ') }) : t('victoire', { nom: gagnants[0] });
+  montrerBoutonFete();
 }
 
 function noter(joueur, id, valeur) {
@@ -736,6 +738,7 @@ function majManches() {
   const cours = [total ? t('mancheSur', { n: n + 1, total }) : t('manche', { n: n + 1 }), fin ? t(fin.depasse ? 'finDepassee' : 'finAtteinte', { seuil: fin.valeur }) : '', n ? enTete : ''].filter(Boolean).join(' · ');
   $('resultat').textContent = !fini ? cours
     : gagnants.length > 1 ? t('egalite', { noms: gagnants.join(', ') }) : t('victoire', { nom: gagnants[0] });
+  montrerBoutonFete();
 }
 
 // Quand une partie seulement de la manche est saisie, les cases vides peuvent recevoir 0 d'un appui
@@ -746,6 +749,7 @@ function proposerZeros(n) {
     // Les champs déjà affichés reçoivent la valeur, puis les totaux sont refaits
     const champs = $('grille').tBodies[0].querySelectorAll('tr.manche')[n].querySelectorAll('input');
     for (const j of vides) { champs[etat.joueurs.indexOf(j)].value = 0; noterManche(j, n, 0); }
+    verifierVictoire();
   });
   // Ajouter une ligne : un nombre fixé augmente d'un, un nombre libre gagne une ligne vide
   const ajouter = bouton(t('ajouterManche'), () => {
@@ -790,18 +794,65 @@ function dessinerManches() {
   majManches();
 }
 
+// ---------- Victoire ----------
+// { gagnants, titre, detail } quand on peut désigner un vainqueur ; termine indique si la partie est finie d'elle-même
+let etaitFinie = false;
+
+function resultatFinal() {
+  const joueurs = etat.joueurs, score = fiche().score;
+  if (!joueurs.length) return null;
+  let gagnants, detail, termine;
+  if (score.mode === 'cooperatif') {
+    if (etat.scores[etat.jeu].issue !== 'victoire') return null;
+    [gagnants, detail, termine] = [[...joueurs], t('fin_victoire'), true];
+  } else if (score.manches) {
+    if (!remplies()) return null;
+    const totaux = joueurs.map(totalManches);
+    const meilleur = sensVictoire() === 'min' ? Math.min(...totaux) : Math.max(...totaux);
+    [gagnants, detail, termine] = [joueurs.filter((_, i) => totaux[i] === meilleur), t('points', { n: meilleur }), partieFinie()];
+  } else {
+    if (!joueurs.some(j => Object.keys(etat.scores[etat.jeu][j] ?? {}).length)) return null;
+    const lignes = classer(fiche(), saisiesPourCalcul()), premiers = lignes.filter(l => l.gagnant);
+    const obligatoires = categories().filter(c => c.calcul === 'points');
+    [gagnants, detail] = [premiers.map(l => joueurs[l.joueur]), t('points', { n: premiers[0].total })];
+    termine = obligatoires.length > 0 && joueurs.every(j => obligatoires.every(c => Number.isInteger(etat.scores[etat.jeu][j]?.[c.id])));
+  }
+  const titre = t(score.mode !== 'cooperatif' && gagnants.length > 1 ? 'feteEgalite' : 'feteVictoire');
+  return { gagnants, titre, detail, termine };
+}
+
+function feter(r) {
+  try { son ??= new AudioContext(); son.resume(); } catch { /* son indisponible */ }
+  carillon([523, 659, 784, 1047]);
+  try { navigator.vibrate?.([120, 80, 120, 80, 300]); } catch { /* vibration refusée */ }
+  feterVictoire({ titre: r.titre, detail: r.detail, fermer: t('fermer'), joueurs: r.gagnants.map(nom => ({ nom, avatar: avatar(nom) })) });
+}
+
+// Le bouton reste proposé pour les jeux sans fin prévue, et pour revoir l'annonce
+function montrerBoutonFete() { $('feter').hidden = !resultatFinal(); }
+
+// Après une saisie validée : l'annonce part seule quand la partie vient de se terminer
+function verifierVictoire() {
+  const r = resultatFinal(), finie = !!r?.termine;
+  if (finie && !etaitFinie) feter(r);
+  etaitFinie = finie;
+}
+
 function dessinerCooperatif() {
   const issue = etat.scores[etat.jeu].issue;
   $('grille').replaceChildren();
   $('options').className = 'rangee';
   $('options').replaceChildren(...['victoire', 'defaite'].map(v => bouton(t(`coop_${v}`), () => {
     etat.scores[etat.jeu].issue = v; enregistrer(); dessinerCooperatif();
+    if (v === 'victoire') feter(resultatFinal());
   }, { ariaPressed: String(issue === v), className: 'large' })));
   $('resultat').textContent = issue ? t(`fin_${issue}`) : t('aideCoop');
+  montrerBoutonFete();
 }
 
 function dessinerGrille() {
   $('suite').replaceChildren();
+  etaitFinie = !!resultatFinal()?.termine;
   document.querySelector('.feuille').hidden = fiche().score.mode === 'cooperatif';
   if (fiche().score.mode === 'cooperatif') return dessinerCooperatif();
   if (fiche().score.manches) return dessinerManches();
@@ -1043,6 +1094,9 @@ $('volets').addEventListener('scroll', () => {
   if (nom && nom !== volet) { volet = nom; majOnglets(); }
 }, { passive: true });
 addEventListener('resize', () => { if (!$('ecran-partie').hidden && !document.activeElement?.matches('input, select')) montrerVolet(volet, false); });
+// « change » attend la fin de la saisie : taper « 12 » n'annonce rien au premier chiffre
+$('grille').addEventListener('change', verifierVictoire);
+$('feter').addEventListener('click', () => { const r = resultatFinal(); if (r) feter(r); });
 addEventListener('hashchange', afficher);
 // Safari ignore le réglage de la page : le pincement est aussi refusé ici
 addEventListener('gesturestart', e => e.preventDefault());
