@@ -131,6 +131,17 @@ thead th { border-bottom: 4px solid var(--c2); }
 fieldset { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: .6rem .8rem .8rem; border: 1px solid var(--trait); border-radius: 16px; }
 legend { font-weight: 800; }
 input[type=color] { width: 4rem; height: 3rem; padding: .2rem; border: 1px solid var(--trait); border-radius: 12px; background: var(--carte); }
+body.habille { background: linear-gradient(color-mix(in srgb, var(--fond) 70%, transparent) 0 0), var(--image) center / cover var(--fond); }
+.centre { justify-content: center; margin-top: .6rem; }
+/* Le champ de fichier natif est masqué : son libellé sert de bouton */
+.fichier { position: relative; display: grid; place-items: center; min-height: 2.9rem; padding: .45rem .9rem; border: 1px solid var(--trait); border-radius: 999px; font-weight: 700; cursor: pointer; }
+.fichier input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.fichier:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+fieldset { min-width: 0; background: var(--carte); }
+body.habille :is(h2, #resultat, #effectif, #note):not(:empty) { padding: .35rem .7rem; background: var(--carte); border-radius: 12px; }
+.nb-manches { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.nb-manches input { width: 5rem; min-height: 2.5rem; padding: .2rem .5rem; text-align: center; background: var(--carte); border: 1px solid var(--trait); border-radius: 999px; }
+#etat-image:empty { display: none; }
 #etat-image, #erreur-perso { margin: 0; font-size: .9rem; color: var(--accent); font-weight: 700; }
 #gestion { justify-content: center; margin-top: .4rem; }
 .face.chiffre { place-items: center; grid-template: none; font-weight: 800; font-size: 1.9rem; color: #191b33; }

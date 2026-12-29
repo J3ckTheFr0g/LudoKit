@@ -19,6 +19,7 @@
       <div id="reprise"></div>
       <div id="liste-jeux" class="pile"></div>
       <button type="button" id="nouveau" class="large" data-t="ajouterJeu"></button>
+      <div class="rangee centre"><button type="button" id="apparence-accueil" data-t="apparenceAccueil"></button></div>
     </div>
   </section>
 
@@ -45,10 +46,11 @@
         <label><span data-t="joueursMax"></span><input id="j-max" type="number" inputmode="numeric" min="1" max="20" value="6"></label>
       </div>
       <label><span data-t="typeScore"></span><select id="j-type">
-        <option value="total" data-t="typeTotal"></option><option value="manches" data-t="typeManches"></option>
+        <option value="manches" data-t="typeManches"></option>
         <option value="categories" data-t="typeCategories"></option><option value="cooperatif" data-t="typeCooperatif"></option>
       </select></label>
       <label id="l-victoire"><span data-t="quiGagne"></span><select id="j-victoire"><option value="max" data-t="plusHaut"></option><option value="min" data-t="plusBas"></option></select></label>
+      <label id="l-manches"><span data-t="nombreManches"></span><input id="j-manches" type="number" inputmode="numeric" min="1" max="50"></label>
       <label id="l-seuil"><span data-t="seuil"></span><input id="j-seuil" type="number" inputmode="numeric" min="1"></label>
       <label id="l-categories"><span data-t="lesCategories"></span><textarea id="j-categories" rows="5"></textarea></label>
       <fieldset><legend data-t="lesOutils"></legend>
@@ -61,15 +63,26 @@
         <label id="l-secondes"><span data-t="secondes"></span><input id="j-secondes" type="number" inputmode="numeric" min="5" max="3600" value="60"></label>
         <label class="coche"><input id="j-premier" type="checkbox" checked><span data-t="premier"></span></label>
       </fieldset>
-      <fieldset><legend data-t="couleurs"></legend>
-        <div class="rangee"><input id="j-c1" type="color" value="#3a3f94"><input id="j-c2" type="color" value="#e8a33d"><input id="j-c3" type="color" value="#2f9e8f"></div>
-        <label class="fichier"><span data-t="depuisImage"></span><input id="j-image" type="file" accept="image/*"></label>
-        <p id="etat-image" role="status"></p>
-      </fieldset>
       <label><span data-t="notes"></span><textarea id="j-notes" rows="4" maxlength="4000"></textarea></label>
       <p id="erreur-perso" role="alert"></p>
       <button class="plein large" data-t="enregistrerJeu"></button>
     </form>
+  </section>
+
+  <section id="ecran-apparence" class="ecran" hidden>
+    <header class="barre"><button type="button" class="retour">‹</button><h1 id="titre-apparence"></h1></header>
+    <div class="contenu">
+      <fieldset><legend data-t="uneImage"></legend>
+        <label class="fichier"><span data-t="prendrePhoto"></span><input id="a-photo" type="file" accept="image/*" capture="environment"></label>
+        <label class="fichier"><span data-t="choisirImage"></span><input id="a-image" type="file" accept="image/*"></label>
+        <div id="a-usage" class="rangee" role="group"></div>
+        <p id="etat-image" role="status"></p>
+      </fieldset>
+      <fieldset><legend data-t="couleurs"></legend>
+        <div class="rangee"><input id="c1" type="color"><input id="c2" type="color"><input id="c3" type="color"></div>
+      </fieldset>
+      <div class="rangee centre"><button type="button" id="a-origine" data-t="origine"></button></div>
+    </div>
   </section>
 
   <section id="ecran-partie" class="ecran" hidden>
@@ -79,6 +92,7 @@
       <div class="volet" id="volet-score">
         <div id="options"></div>
         <div class="feuille"><table id="grille"></table></div>
+        <div id="suite" class="rangee centre"></div>
         <p id="resultat" aria-live="polite"></p>
         <button id="effacer" type="button" data-t="effacer"></button>
       </div>
