@@ -5,6 +5,7 @@ import { langues } from './langues.js';
 import { creerFiche, migrer, PALETTE } from './perso.js';
 import { DESSINS } from './avatars.js';
 import { creerSablier, animerDe } from './animations.js';
+import { lireDocument, garderDocument, oublierDocument, liensRegle } from './documents.js';
 import { troisCouleurs } from './couleurs.js';
 import { preparer, chercher, reduire } from './recherche.js';
 import { chercherEnLigne } from './enligne.js';
@@ -281,7 +282,7 @@ function dessinerJoueurs() {
   $('gestion').replaceChildren(bouton(t('apparence'), () => ouvrirApparence(etat.jeu)), ...(fiche().perso ? [
     bouton(t('modifierJeu'), () => ouvrirFormulaire(etat.jeu)),
     bouton(t('supprimerJeu'), b => confirmer(b, t('confirmerRetrait'), () => {
-      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.parties[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; oublierRegles(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
+      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.parties[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; oublierRegles(etat.jeu); oublierDocument(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
     }))] : []));
   $('commencer').disabled = !effectifValide();
   $('effectif').textContent = etat.joueurs.length && !effectifValide() ? t('tropDeJoueurs', { jeu: lib(fiche().affichage), ...fiche().joueurs }) : '';
@@ -525,9 +526,49 @@ function dessinerPartie() {
   $('onglets').replaceChildren(...volets().map(nom => bouton(t(nom === 'outils' && accessoire('compte_cartes') ? 'volet_cartes' : `volet_${nom}`), () => montrerVolet(nom), { id: `onglet-${nom}` })));
   for (const b of $('onglets').children) b.dataset.volet = b.id.slice('onglet-'.length);
   dessinerRegles();
+  dessinerMonPdf();
   dessinerGrille();
   dessinerOutils();
   montrerVolet(volet, false);
+}
+
+// ---------- La règle en PDF, ajoutée une fois et lisible hors ligne ----------
+let liensRegles = null, adressePdf = null;
+const chargerLiens = () => liensRegles ??= fetch('liens-regles.json').then(r => r.json()).catch(() => { liensRegles = null; return {}; });
+
+async function ajouterPdf(id, champ) {
+  const fichier = champ.files[0];
+  champ.value = '';
+  if (!fichier) return;
+  let message = '';
+  try { await garderDocument(id, fichier); }
+  catch (e) { message = e.message === 'format' ? 'pdfIllisible' : e.message === 'lourd' ? 'pdfTropLourd' : 'pdfSansPlace'; }
+  if (etat.jeu === id) dessinerMonPdf(message);
+}
+
+async function dessinerMonPdf(message = '') {
+  const id = etat.jeu, noms = Object.values(fiche().affichage);
+  const [garde, liens] = await Promise.all([lireDocument(id), chargerLiens()]);
+  if (etat.jeu !== id) return;
+  if (adressePdf) URL.revokeObjectURL(adressePdf);
+  adressePdf = garde ? URL.createObjectURL(garde.contenu) : null;
+  const sources = liensRegle(liens, noms).map(l => el('p', {}, el('a', { href: l.url, target: '_blank', rel: 'noopener' }, t(l.cle))));
+  const contenu = [el('h2', {}, t('maRegle'))];
+  if (garde) {
+    const fichier = new File([garde.contenu], garde.nom, { type: 'application/pdf' });
+    contenu.push(el('p', {}, `${garde.nom} · ${Math.max(.1, garde.contenu.size / 1048576).toFixed(1)} Mo`),
+      el('div', { className: 'rangee' },
+        el('a', { className: 'bouton plein', href: adressePdf, target: '_blank', rel: 'noopener' }, t('ouvrirPdf')),
+        // Autre voie quand le téléphone n'affiche pas le fichier : la feuille de partage
+        ...(navigator.canShare?.({ files: [fichier] }) ? [bouton(t('partagerPdf'), () => navigator.share({ files: [fichier] }).catch(() => {}))] : []),
+        bouton(t('retirerPdf'), b => confirmer(b, t('confirmerRetrait'), async () => { await oublierDocument(id); dessinerMonPdf(); }))));
+  } else {
+    const champ = el('input', { type: 'file', accept: 'application/pdf,.pdf', id: 'choisir-pdf' });
+    champ.addEventListener('change', () => ajouterPdf(id, champ));
+    contenu.push(el('label', { className: 'fichier' }, el('span', {}, t('ajouterPdf')), champ), el('p', {}, t('aidePdf')));
+  }
+  contenu.push(...sources, ...(message ? [el('p', { role: 'alert' }, t(message))] : []));
+  $('mon-pdf').replaceChildren(...contenu);
 }
 
 // Les articles sont gardés sur l'appareil, pour servir hors ligne
