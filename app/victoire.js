@@ -60,10 +60,25 @@ function vicPluie() {
 
 let vicCourant = null;
 
-export function feterVictoire({ titre, detail, joueurs, fermer }) {
+// Tout le monde, du premier au dernier : la liste défile si la table est grande
+function vicClassement(lignes, etiquette) {
+  const liste = vicEl('ol', 'vic-classement');
+  liste.setAttribute('aria-label', etiquette);
+  // Atteignable au clavier pour pouvoir la faire défiler
+  liste.tabIndex = 0;
+  liste.append(...lignes.map(({ rang, nom, total, avatar }) => {
+    const ligne = vicEl('li', rang === 1 ? 'vic-premier' : '');
+    ligne.value = rang;
+    ligne.append(vicEl('span', 'vic-rang', String(rang)), avatar, vicEl('span', 'vic-qui', nom), vicEl('span', 'vic-total', total));
+    return ligne;
+  }));
+  return liste;
+}
+
+export function feterVictoire({ titre, detail, joueurs, fermer, classement = [], titreClassement }) {
   vicCourant?.();
   const origine = document.activeElement;
-  const ecran = vicEl('dialog', `victoire ${joueurs.length === 1 ? 'vic-seul' : joueurs.length <= 4 ? 'vic-peu' : 'vic-foule'}`);
+  const ecran = vicEl('dialog', `victoire ${joueurs.length === 1 ? 'vic-seul' : joueurs.length <= 4 ? 'vic-peu' : 'vic-foule'}${classement.length ? ' vic-classe' : ''}`);
   ecran.setAttribute('aria-modal', 'true');
   ecran.setAttribute('aria-label', [titre, joueurs.map(j => j.nom).join(', '), detail].filter(Boolean).join(' '));
 
@@ -83,7 +98,7 @@ export function feterVictoire({ titre, detail, joueurs, fermer }) {
   }));
   const bouton = vicEl('button', 'plein large vic-fermer', fermer);
   bouton.type = 'button';
-  carte.append(vicEl('h2', 'vic-titre', titre), liste, ...(detail ? [vicEl('p', 'vic-detail', detail)] : []), bouton);
+  carte.append(vicEl('h2', 'vic-titre', titre), liste, ...(detail ? [vicEl('p', 'vic-detail', detail)] : []), ...(classement.length ? [vicClassement(classement, titreClassement)] : []), bouton);
   ecran.append(rayons, vicPluie(), carte);
 
   const ouverture = performance.now();

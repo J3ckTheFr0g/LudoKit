@@ -287,6 +287,23 @@ thead th .avatar { display: block; width: 2.1rem; height: 2.1rem; margin: .15rem
   .vic-joueurs li { animation: vic-entree .45s calc(.25s + var(--rang) * 70ms) cubic-bezier(.2, 1.6, .4, 1) both; }
 }
 @keyframes vic-devant { from { z-index: 2; } }
+/* Classement sous le vainqueur : le haut de la carte se resserre pour lui laisser la place */
+.vic-classe { --vic-avatar: min(5rem, 11vh); }
+.vic-classe.vic-peu { --vic-avatar: min(3.4rem, 8vh); }
+.vic-classe.vic-foule { --vic-avatar: min(2.6rem, 6vh); }
+.victoire.vic-classe .vic-trophee { height: min(5rem, 11vh); }
+.vic-classe .vic-joueurs { flex: 0 100 auto; }
+.vic-classe.vic-seul .vic-joueurs { flex: none; }
+.vic-classement { flex: 1 1 auto; width: 100%; min-height: 6.5rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; text-align: left; }
+.vic-classement li { display: flex; align-items: center; gap: .5rem; padding: .25rem .4rem; border-top: 1px solid var(--trait); }
+.vic-classement li.vic-premier { background: #ffd23f33; font-weight: 800; }
+.vic-classement .avatar { width: 1.7rem; height: 1.7rem; font-size: .8rem; }
+.vic-rang { flex: none; min-width: 1.4rem; text-align: center; font-weight: 800; color: var(--accent); }
+.vic-qui { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vic-total { flex: none; color: var(--doux); font-variant-numeric: tabular-nums; }
+@media (orientation: landscape) and (max-height: 500px) { .victoire.vic-classe .vic-trophee { display: none; } .vic-classe .vic-joueurs { display: none; } .vic-classe .vic-detail { display: none; } }
+/* Écran court : le trophée cède sa place, la personne gagnante reste entière */
+@media (max-height: 640px) { .victoire.vic-classe .vic-trophee { display: none; } .vic-classe { --vic-avatar: 3.2rem; } .vic-classe.vic-seul .vic-nom { font-size: 1.2rem; } }
 @keyframes vic-tourne { to { transform: rotate(1turn); } }
 @keyframes vic-chute {
   from { opacity: 1; transform: translate3d(0, -12vh, 0) rotate(0); }

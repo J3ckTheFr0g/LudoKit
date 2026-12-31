@@ -795,13 +795,16 @@ function dessinerManches() {
 }
 
 // ---------- Victoire ----------
-// { gagnants, titre, detail } quand on peut désigner un vainqueur ; termine indique si la partie est finie d'elle-même
+// Du premier au dernier ; les ex æquo partagent leur rang (1, 2, 2, 4). lignes : déjà triées, avec de quoi les comparer
+const ranger = lignes => lignes.map(l => ({ nom: l.nom, total: l.total, rang: 1 + lignes.findIndex(x => x.total === l.total && x.departage === l.departage) }));
+
+// { gagnants, titre, detail, classement } quand on peut désigner un vainqueur ; termine indique si la partie est finie d'elle-même
 let etaitFinie = false;
 
 function resultatFinal() {
   const joueurs = etat.joueurs, score = fiche().score;
   if (!joueurs.length) return null;
-  let gagnants, detail, termine;
+  let gagnants, detail, termine, classement = [];
   if (score.mode === 'cooperatif') {
     if (etat.scores[etat.jeu].issue !== 'victoire') return null;
     [gagnants, detail, termine] = [[...joueurs], t('fin_victoire'), true];
@@ -810,22 +813,27 @@ function resultatFinal() {
     const totaux = joueurs.map(totalManches);
     const meilleur = sensVictoire() === 'min' ? Math.min(...totaux) : Math.max(...totaux);
     [gagnants, detail, termine] = [joueurs.filter((_, i) => totaux[i] === meilleur), t('points', { n: meilleur }), partieFinie()];
+    const sens = sensVictoire() === 'min' ? 1 : -1;
+    classement = ranger(joueurs.map((nom, i) => ({ nom, total: totaux[i] })).sort((a, b) => sens * (a.total - b.total)));
   } else {
     if (!joueurs.some(j => Object.keys(etat.scores[etat.jeu][j] ?? {}).length)) return null;
     const lignes = classer(fiche(), saisiesPourCalcul()), premiers = lignes.filter(l => l.gagnant);
     const obligatoires = categories().filter(c => c.calcul === 'points');
     [gagnants, detail] = [premiers.map(l => joueurs[l.joueur]), t('points', { n: premiers[0].total })];
+    classement = ranger(lignes.map(l => ({ nom: joueurs[l.joueur], total: l.total, departage: l.departage })));
     termine = obligatoires.length > 0 && joueurs.every(j => obligatoires.every(c => Number.isInteger(etat.scores[etat.jeu][j]?.[c.id])));
   }
   const titre = t(score.mode !== 'cooperatif' && gagnants.length > 1 ? 'feteEgalite' : 'feteVictoire');
-  return { gagnants, titre, detail, termine };
+  return { gagnants, titre, detail, termine, classement };
 }
 
 function feter(r) {
   try { son ??= new AudioContext(); son.resume(); } catch { /* son indisponible */ }
   carillon([523, 659, 784, 1047]);
   try { navigator.vibrate?.([120, 80, 120, 80, 300]); } catch { /* vibration refusée */ }
-  feterVictoire({ titre: r.titre, detail: r.detail, fermer: t('fermer'), joueurs: r.gagnants.map(nom => ({ nom, avatar: avatar(nom) })) });
+  feterVictoire({ titre: r.titre, detail: r.detail, fermer: t('fermer'), joueurs: r.gagnants.map(nom => ({ nom, avatar: avatar(nom) })),
+    // Inutile seul ou quand tout le monde est premier
+    classement: r.classement.some(l => l.rang > 1) ? r.classement.map(l => ({ ...l, avatar: avatar(l.nom), total: t('points', { n: l.total }) })) : [], titreClassement: t('classement') });
 }
 
 // Le bouton reste proposé pour les jeux sans fin prévue, et pour revoir l'annonce
