@@ -303,6 +303,10 @@ function dessinerJoueurs() {
       etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
     }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
   $('gestion').replaceChildren(bouton(t('apparence'), () => ouvrirApparence(etat.jeu)),
+    ...(accessoire('de') ? [] : [bouton(t('ajouterDes'), () => {
+      const origine = fiche().accessoires.find(a => a.type === 'de');
+      reglerDes({ quantite: origine?.quantite ?? 2, faces: origine?.faces.length ?? 6 }); dessinerJoueurs();
+    })]),
     ...(fiche().perso ? [] : [bouton(t('masquerJeu'), () => { etat.masques.push(etat.jeu); enregistrer(); reculer(); })]),
     ...(fiche().perso ? [
     bouton(t('modifierJeu'), () => ouvrirFormulaire(etat.jeu)),
@@ -944,7 +948,7 @@ function outilDes() {
     el('div', { className: 'rangee' },
       bouton(d.lancers >= limite ? t('plusDeLancer') : limite === Infinity ? t('lancerLibre') : t('lancer', { n: d.lancers + 1 }), jeter, { id: 'jet', className: 'plein', disabled: d.lancers >= limite }),
       bouton(t('tourSuivant'), () => { razDes(); enregistrer(); dessinerOutils(); })),
-    el('p', {}, t('aideDes')));
+    el('p', {}, t('aideDes')), reglageDes(acc));
   if (window.DeviceMotionEvent) {
     zone.append(el('p', {}, bouton(t(secousse === 'active' ? 'secousseActive' : 'secouer'), basculerSecousse,
       { id: 'secousse', ariaPressed: String(secousse === 'active') })));
