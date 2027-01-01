@@ -14,7 +14,7 @@ import { reglageConnu } from './reglages.js';
 import { chercherRegles } from './regles.js';
 
 const CLE = 'ludokit-v1', ANCIENNE_CLE = 'table-de-jeu-v1';
-const FOURNIS = ['yam', 'color-words', '6-qui-prend'];
+const FOURNIS = ['yam', 'color-words', '6-qui-prend', '7-wonders', 'aventuriers-du-rail', 'catan-duel', 'memoire-44', 'pandemie'];
 const OUTILS = ['de', 'sablier', 'premier_joueur', 'compte_cartes'];
 // Cases occupées par les points d'un dé, sur une grille de 3 sur 3
 const POINTS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
@@ -30,7 +30,7 @@ const bouton = (texte, action, props = {}) => {
   b.addEventListener('click', () => action(b));
   return b;
 };
-const neuf = () => ({ nouvelle: false, vue: 'grandes', avatars: {}, perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
+const neuf = () => ({ nouvelle: false, vue: 'grandes', avatars: {}, perso: {}, apparences: {}, nbManches: {}, fins: {}, victoires: {}, masques: [], desJeux: {}, langue: navigator.language?.startsWith('fr') ? 'fr' : 'en', jeu: 'yam', joueurs: [], profils: [], cible: 'accueil',
   scores: { yam: {}, 'color-words': {}, '6-qui-prend': {} }, grilleCW: 'A',
   des: { valeurs: [1, 1, 1, 1, 1], gardes: [false, false, false, false, false], lancers: 0 } });
 
@@ -46,10 +46,30 @@ const t = (cle, valeurs = {}) => langues[etat.langue][cle].replace(/\{(\w+)\}/g,
 const lib = x => x[etat.langue];
 const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ } };
 const trouver = id => fiches[id] ?? etat.perso[id];
-const listeJeux = () => [...FOURNIS, ...Object.keys(etat.perso)];
+// Un jeu fourni peut être masqué de la ludothèque, puis réaffiché
+const listeJeux = () => [...FOURNIS.filter(id => !etat.masques.includes(id)), ...Object.keys(etat.perso)];
 const fiche = () => trouver(etat.jeu);
-const accessoire = type => fiche().accessoires.find(a => a.type === type);
-const aDesOutils = () => fiche().accessoires.some(a => OUTILS.includes(a.type));
+const accessoire = type => type === 'de' ? desDuJeu() : fiche().accessoires.find(a => a.type === type);
+const aDesOutils = () => OUTILS.some(type => accessoire(type));
+// Les dés de la fiche, ou ceux réglés par le joueur pour ce jeu ; aucun dé si la quantité est nulle
+function desDuJeu() {
+  const origine = fiche().accessoires.find(a => a.type === 'de'), choix = etat.desJeux[etat.jeu];
+  if (!choix) return origine;
+  if (!choix.quantite) return undefined;
+  // Même nombre de faces : les faces d'origine (symboles compris) sont gardées
+  const faces = origine?.faces.length === choix.faces ? origine.faces : Array.from({ length: choix.faces }, (_, i) => i + 1);
+  return { ...origine, type: 'de', quantite: choix.quantite, faces };
+}
+// Les dés repartent à zéro quand le jeu, leur nombre ou leurs faces changent
+function preparerDes() {
+  const acc = desDuJeu(), d = etat.des;
+  if (acc && (d.jeu !== etat.jeu || d.valeurs.length !== acc.quantite || d.valeurs.some(v => !acc.faces.includes(v))))
+    etat.des = { jeu: etat.jeu, valeurs: Array(acc.quantite).fill(acc.faces[0]), gardes: Array(acc.quantite).fill(false), lancers: 0 };
+}
+function reglerDes(choix) {
+  if (choix) etat.desJeux[etat.jeu] = choix; else delete etat.desJeux[etat.jeu];
+  preparerDes(); enregistrer();
+}
 
 // ---------- Navigation : l'adresse porte l'écran, le bouton retour du téléphone fonctionne ----------
 const ecranCourant = () => ['choix', 'joueurs', 'partie', 'nouveau', 'apparence', 'profils'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeux';
@@ -171,9 +191,11 @@ const face = v => el('span', { className: 'face' }, ...POINTS[v - 1].map(p => {
   return i;
 }));
 
+// Les autres jeux portent leur initiale sur une carte
+const EMBLEMES_DESSINES = ['yam', '6-qui-prend', 'color-words'];
 function embleme(id) {
   const e = el('span', { className: 'embleme', ariaHidden: 'true' });
-  if (etat.perso[id]) e.append(el('i', { className: 'carte' }, [...lib(etat.perso[id].affichage)][0].toUpperCase()));
+  if (etat.perso[id] || !EMBLEMES_DESSINES.includes(id)) e.append(el('i', { className: 'carte' }, [...lib(trouver(id).affichage)][0].toUpperCase()));
   else if (id === 'yam') e.append(face(5));
   else if (id === '6-qui-prend') e.append(el('i', { className: 'carte' }, '55'));
   else e.append(...['#4aa3ff', '#ffd23f', '#ff5c5c'].map(c => { const i = el('i', { className: 'tuile' }); i.style.background = c; return i; }));
@@ -184,10 +206,7 @@ function choisirJeu(id) {
   if (id !== etat.jeu) { restant = null; premier = null; cartes = []; messageCartes = ''; }
   etat.jeu = id; volet = 'score';
   etat.scores[id] ??= {};
-  // Les dés repartent au nombre voulu par ce jeu
-  const n = accessoire('de')?.quantite;
-  if (n && (etat.des.valeurs.length !== n || etat.des.jeu !== id))
-    etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 };
+  preparerDes();
   // Une partie commencée se reprend ou se remplace ; sinon on choisit directement les joueurs
   if (enCours(id)) { enregistrer(); aller('choix'); }
   else { nouvellePartie(); enregistrer(); aller('joueurs'); }
@@ -233,7 +252,7 @@ function dessinerJeux() {
   $('vues').ariaLabel = t('vue');
   $('vues').replaceChildren(...VUES.map(v => bouton(t(`vue_${v}`), () => { etat.vue = v; enregistrer(); dessinerJeux(); }, { ariaPressed: String(etat.vue === v) })));
   // Un jeu absent de la ludothèque peut être ajouté sans ressaisir son nom
-  $('aucun-jeu').replaceChildren(...(ids.length ? [] : [el('p', {}, t('aucunJeu')), bouton(t('ajouterNomme', { nom: saisie }), () => {
+  $('aucun-jeu').replaceChildren(...(ids.length || !saisie ? [] : [el('p', {}, t('aucunJeu')), bouton(t('ajouterNomme', { nom: saisie }), () => {
     ouvrirFormulaire(); $('j-nom').value = saisie.slice(0, 40); proposer();
   }, { className: 'plein' })]));
   $('liste-jeux').replaceChildren(...ids.map(id =>
@@ -243,7 +262,10 @@ function dessinerJeux() {
     b.append(embleme(id), el('span', {}, el('strong', {}, lib(trouver(id).affichage)), el('span', {}, etat.perso[id] ? t('resume_perso', trouver(id).joueurs) : t(`resume_${id}`))));
     return b;
   }));
-  $('reprise').replaceChildren(...(enCours(etat.jeu) ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
+  $('masques').hidden = !etat.masques.length;
+  $('masques').replaceChildren(el('summary', {}, t('jeuxMasques', { n: etat.masques.length })), ...etat.masques.filter(trouver).map(id =>
+    bouton(t('reafficher', { jeu: lib(trouver(id).affichage) }), () => { etat.masques = etat.masques.filter(x => x !== id); enregistrer(); dessinerJeux(); })));
+  $('reprise').replaceChildren(...(enCours(etat.jeu) && !etat.masques.includes(etat.jeu) ? [bouton(t('reprendre', { jeu: lib(fiche().affichage) }),
     () => { reprendrePartie(); enregistrer(); aller('partie'); }, { className: 'large' })] : []));
 }
 
@@ -280,10 +302,12 @@ function dessinerJoueurs() {
     bouton('✕', b => confirmer(b, t('confirmerRetrait'), () => {
       etat.profils = etat.profils.filter(x => x !== p); enregistrer(); dessinerJoueurs();
     }), { ariaLabel: t('oublier', { nom: p }) })))] : []));
-  $('gestion').replaceChildren(bouton(t('apparence'), () => ouvrirApparence(etat.jeu)), ...(fiche().perso ? [
+  $('gestion').replaceChildren(bouton(t('apparence'), () => ouvrirApparence(etat.jeu)),
+    ...(fiche().perso ? [] : [bouton(t('masquerJeu'), () => { etat.masques.push(etat.jeu); enregistrer(); reculer(); })]),
+    ...(fiche().perso ? [
     bouton(t('modifierJeu'), () => ouvrirFormulaire(etat.jeu)),
     bouton(t('supprimerJeu'), b => confirmer(b, t('confirmerRetrait'), () => {
-      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.parties[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; oublierRegles(etat.jeu); oublierDocument(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
+      delete etat.perso[etat.jeu]; delete etat.scores[etat.jeu]; delete etat.parties[etat.jeu]; delete etat.nbManches[etat.jeu]; delete etat.fins[etat.jeu]; delete etat.victoires[etat.jeu]; delete etat.desJeux[etat.jeu]; oublierRegles(etat.jeu); oublierDocument(etat.jeu); oublierApparence(etat.jeu); etat.jeu = 'yam'; enregistrer(); reculer();
     }))] : []));
   $('commencer').disabled = !effectifValide();
   $('effectif').textContent = etat.joueurs.length && !effectifValide() ? t('tropDeJoueurs', { jeu: lib(fiche().affichage), ...fiche().joueurs }) : '';
@@ -498,8 +522,7 @@ function enregistrerJeu(e) {
   // Un jeu neuf commence sans personne à la table
   if (!edite) nouvellePartie();
   etat.jeu = id; etat.des.jeu = null; edite = null;
-  const n = nouvelle.accessoires.find(a => a.type === 'de')?.quantite;
-  if (n) etat.des = { jeu: id, valeurs: Array(n).fill(1), gardes: Array(n).fill(false), lancers: 0 };
+  delete etat.desJeux[id]; preparerDes();
   restant = null; enregistrer();
   // Le formulaire laisse sa place aux joueurs : le retour ramène à la liste
   history.replaceState(null, '', '#joueurs'); afficher();
@@ -592,12 +615,12 @@ async function lireRegles(id, nom, cle) {
 function dessinerRegles() {
   const article = (titre, texte) => el('article', {}, el('h3', {}, titre), el('p', {}, texte));
   const notes = lib(fiche().resume).map(r => article(r.titre, r.texte));
-  if (!fiche().perso) {
+  if (!fiche().perso && notes.length) {
     $('regles').replaceChildren(...notes);
     $('note').textContent = `${t(`note_${etat.jeu}`)} ${t('sansLien')}`;
     return;
   }
-  const id = etat.jeu, nom = fiche().saisie.nom, cle = `${id}|${nom}|${etat.langue}`;
+  const id = etat.jeu, nom = fiche().saisie?.nom ?? lib(fiche().affichage), cle = `${id}|${nom}|${etat.langue}`;
   const gardees = reglesGardees(id), bonnes = gardees?.nom === nom ? gardees : null;
   if (!bonnes && recherches[cle] === undefined) { lireRegles(id, nom, cle); return; }
   const pied = bonnes
@@ -612,9 +635,28 @@ function dessinerRegles() {
 const categories = () => fiche().score.categories.filter(c =>
   !(etat.jeu === 'color-words' && c.id === (etat.grilleCW === 'A' ? 'etoiles' : 'cases')));
 
+// Lignes de la feuille : une case par saisie demandée, et les lignes calculées
+const CALCULEES = ['bonus_seuil', 'series'];
+function lignesFeuille() {
+  const ligne = (c, id, texte, plus = {}) => ({ ...c, id, libelle: { [etat.langue]: texte }, max: 999, ...plus });
+  const lignes = categories().flatMap(c => {
+    if (c.calcul === 'bareme') return Object.entries(c.points).map(([n, p]) => ligne(c, `${c.id}_${n}`, t('routeDe', { n, p }), { calcul: 'points' }));
+    if (c.calcul === 'series') return [...c.symboles.map(s => ligne(c, s, t(`symbole_${s}`), { calcul: 'points' })), c];
+    // Une prime unique se coche
+    return [c.id === 'plus_long' ? { ...c, libelle: { fr: 'Chemin le plus long', en: 'Longest path' }, coche: true } : c];
+  });
+  const departage = fiche().score.departage;
+  if (departage && !lignes.some(l => l.id === departage)) lignes.push(ligne({}, departage, t(`departage_${departage}`), { calcul: 'departage' }));
+  return lignes;
+}
+const casesASaisir = () => lignesFeuille().filter(l => !CALCULEES.includes(l.calcul));
+// Les cases à cocher, le départage et les étoiles de Color Words sont facultatifs pour juger la grille complète
+const obligatoires = () => casesASaisir().filter(l => !l.coche && l.id !== 'cases' && l.calcul !== 'departage' && !(etat.jeu === 'color-words' && l.calcul === 'multiple'));
+const grilleComplete = () => etat.joueurs.every(j => obligatoires().every(c => Number.isInteger(etat.scores[etat.jeu][j]?.[c.id])));
+
 // Une case vide compte pour zéro dans le total provisoire
 function saisiesPourCalcul() {
-  const vides = Object.fromEntries(fiche().score.categories.filter(c => c.calcul !== 'bonus_seuil').map(c => [c.id, 0]));
+  const vides = Object.fromEntries(casesASaisir().map(c => [c.id, 0]));
   return Object.fromEntries(etat.joueurs.map((j, i) => {
     const s = { ...vides, ...etat.scores[etat.jeu][j] };
     if (etat.jeu === 'color-words') s[etat.grilleCW === 'A' ? 'etoiles' : 'cases'] = 0;
@@ -632,14 +674,28 @@ function majTotaux() {
       $(`${c.id}-${l.joueur}`).replaceChildren(String(calculs.bonus_seuil(c, saisies[l.joueur])), el('small', {}, `${somme}/${c.seuil}`));
     }
   }
-  // Les cases à cocher et les étoiles sont facultatives pour considérer la grille complète
-  const obligatoires = categories().filter(c => c.calcul === 'points');
-  const complete = etat.joueurs.every(j => obligatoires.every(c => Number.isInteger(etat.scores[etat.jeu][j]?.[c.id])));
+  for (const l of lignes)
+    for (const c of categories().filter(c => c.calcul === 'series')) $(`${c.id}-${l.joueur}`).textContent = calculs.series(c, saisies[l.joueur]);
+  const complete = grilleComplete();
+  proposerZerosGrille(complete);
   const gagnants = lignes.filter(l => l.gagnant).map(l => etat.joueurs[l.joueur]);
   $('resultat').textContent = !complete ? t('provisoire')
     : etat.joueurs.length === 1 ? t('scoreFinal', { n: lignes[0].total })
     : gagnants.length > 1 ? t('egalite', { noms: gagnants.join(', ') }) : t('victoire', { nom: gagnants[0] });
   montrerBoutonFete();
+}
+
+// Sur les feuilles à barème, beaucoup de cases restent vides : un appui les met à zéro
+function proposerZerosGrille(complete) {
+  const utile = !complete && categories().some(c => ['bareme', 'series', 'quotient'].includes(c.calcul) || c.id === 'villes') &&
+    etat.joueurs.some(j => Object.keys(etat.scores[etat.jeu][j] ?? {}).length);
+  $('suite').replaceChildren(...(utile ? [bouton(t('completerGrille'), () => {
+    for (const j of etat.joueurs) {
+      const s = (etat.scores[etat.jeu][j] ??= {});
+      for (const c of obligatoires()) s[c.id] ??= 0;
+    }
+    enregistrer(); dessinerGrille(); etaitFinie = false; verifierVictoire();
+  })] : []));
 }
 
 function noter(joueur, id, valeur) {
@@ -659,12 +715,12 @@ function caseSaisie(c, joueur) {
     s.addEventListener('change', () => noter(joueur, c.id, s.value === '' ? null : Number(s.value)));
     return s;
   }
-  if (c.id === 'cases') {
+  if (c.id === 'cases' || c.coche) {
     const b = el('input', { type: 'checkbox', checked: v === 1, ariaLabel: etiquette });
     b.addEventListener('change', () => noter(joueur, c.id, b.checked ? 1 : 0));
     return b;
   }
-  const [bas, haut] = c.libre ? [-99999, 99999] : [0, 99];
+  const [bas, haut] = c.libre ? [-99999, 99999] : [0, c.max ?? 999];
   const n = el('input', { type: 'number', min: bas, max: haut, step: 1, inputMode: c.libre ? 'text' : 'numeric', value: v ?? '', ariaLabel: etiquette });
   n.addEventListener('input', () => {
     const x = Number(n.value);
@@ -818,10 +874,9 @@ function resultatFinal() {
   } else {
     if (!joueurs.some(j => Object.keys(etat.scores[etat.jeu][j] ?? {}).length)) return null;
     const lignes = classer(fiche(), saisiesPourCalcul()), premiers = lignes.filter(l => l.gagnant);
-    const obligatoires = categories().filter(c => c.calcul === 'points');
     [gagnants, detail] = [premiers.map(l => joueurs[l.joueur]), t('points', { n: premiers[0].total })];
     classement = ranger(lignes.map(l => ({ nom: joueurs[l.joueur], total: l.total, departage: l.departage })));
-    termine = obligatoires.length > 0 && joueurs.every(j => obligatoires.every(c => Number.isInteger(etat.scores[etat.jeu][j]?.[c.id])));
+    termine = obligatoires().length > 0 && grilleComplete();
   }
   const titre = t(score.mode !== 'cooperatif' && gagnants.length > 1 ? 'feteEgalite' : 'feteVictoire');
   return { gagnants, titre, detail, termine, classement };
@@ -867,8 +922,8 @@ function dessinerGrille() {
   $('grille').replaceChildren(
     el('thead', {}, el('tr', {}, el('th'), ...etat.joueurs.map(j => el('th', {}, ...(etat.avatars[j] ? [avatar(j)] : []), j)))),
     el('tbody', {},
-      ...categories().map(c => el('tr', { className: c.calcul === 'bonus_seuil' ? 'bonus' : '' }, el('th', {}, lib(c.libelle)),
-        ...etat.joueurs.map((j, i) => el('td', {}, c.calcul === 'bonus_seuil' ? el('span', { id: `${c.id}-${i}` }) : caseSaisie(c, j))))),
+      ...lignesFeuille().map(c => el('tr', { className: CALCULEES.includes(c.calcul) ? 'bonus' : '' }, el('th', {}, lib(c.libelle)),
+        ...etat.joueurs.map((j, i) => el('td', {}, CALCULEES.includes(c.calcul) ? el('span', { id: `${c.id}-${i}` }) : caseSaisie(c, j))))),
       el('tr', { className: 'total' }, el('th', {}, t('total')), ...etat.joueurs.map((_, i) => el('td', { id: `total-${i}` })))));
   $('options').className = 'rangee';
   $('options').replaceChildren(...(etat.jeu !== 'color-words' ? [] : ['A', 'B'].map(g =>
@@ -880,9 +935,10 @@ function dessinerGrille() {
 function razDes() { etat.des.gardes.fill(false); etat.des.lancers = 0; }
 
 function outilDes() {
+  preparerDes();
   const d = etat.des, acc = accessoire('de'), limite = acc.lancers ?? Infinity;
   const des = d.valeurs.map((v, i) => bouton('', () => { d.gardes[i] = !d.gardes[i]; enregistrer(); dessinerOutils(); },
-    { className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers, ariaLabel: t('de', { n: i + 1, v }) + (d.gardes[i] ? t('garde') : '') }));
+    { className: 'de', ariaPressed: String(d.gardes[i]), disabled: !d.lancers, ariaLabel: t('de', { n: i + 1, v: typeof v === 'string' ? t(`face_${v}`) : v }) + (d.gardes[i] ? t('garde') : '') }));
   des.forEach((b, i) => { b.dataset.valeur = d.valeurs[i]; b.append(faceDe(acc, d.valeurs[i])); });
   const zone = el('div', { className: 'outil' }, el('h2', {}, t('des')), el('div', { className: 'des' }, ...des),
     el('div', { className: 'rangee' },
@@ -895,6 +951,24 @@ function outilDes() {
     if (secousse === 'indisponible') zone.append(el('p', { role: 'status' }, t('sansMouvement')));
   }
   return zone;
+}
+
+// Nombre de dés et nombre de faces, propres à ce jeu
+function reglageDes(acc) {
+  const liste = (id, valeurs, choisie) => {
+    const s = el('select', { id }, ...[...new Set([...valeurs, choisie])].sort((a, b) => a - b).map(v => el('option', { value: v }, String(v))));
+    s.value = choisie;
+    return s;
+  };
+  const nombre = liste('nb-des', Array.from({ length: 10 }, (_, i) => i + 1), acc.quantite);
+  const faces = liste('nb-faces', [2, 3, 4, 5, 6, 8, 10, 12, 20, 24, 30, 100], acc.faces.length);
+  for (const s of [nombre, faces]) s.addEventListener('change', () => {
+    reglerDes({ quantite: Number(nombre.value), faces: Number(faces.value) }); dessinerOutils();
+  });
+  // Sans dés, le volet des outils peut disparaître : la page entière est redessinée
+  const retirer = bouton(t('retirerDes'), () => { reglerDes({ quantite: 0, faces: acc.faces.length }); dessinerPartie(); });
+  const origine = etat.desJeux[etat.jeu] && fiche().accessoires.some(a => a.type === 'de') ? [bouton(t('desOrigine'), () => { reglerDes(null); dessinerOutils(); })] : [];
+  return el('div', { className: 'rangee reglage-des' }, el('label', {}, t('nbDes'), nombre), el('label', {}, t('nbFaces'), faces), ...origine, retirer);
 }
 
 // Un lancer, déclenché par le bouton ou par une secousse
@@ -910,7 +984,8 @@ function jeter() {
   });
 }
 // Des points jusqu'à 6 faces, un nombre au-delà
-const faceDe = (acc, v) => acc.faces.length <= 6 ? face(v) : el('span', { className: 'face chiffre' }, String(v));
+const faceDe = (acc, v) => typeof v === 'string' ? el('span', { className: 'face symbole' }, t(`face_${v}`))
+  : acc.faces.length <= 6 ? face(v) : el('span', { className: 'face chiffre' }, String(v));
 
 // Deux variations brusques rapprochées font une secousse ; une pause évite les lancers en rafale
 function mouvement(e) {
