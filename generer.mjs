@@ -13,7 +13,7 @@ const wp = (valeur, ref) => ({ source: 'wikipedia', valeur, ref, date });
 const champ = (type, ...candidats) => ({ type, candidats: candidats.filter(c => c.valeur !== null) });
 const resumes = JSON.parse(readFileSync(new URL('./regles.json', import.meta.url), 'utf8'));
 const couleurs = JSON.parse(readFileSync(new URL('./couleurs.json', import.meta.url), 'utf8'));
-const ecrire = (id, f) => writeFileSync(new URL(`./fiches/${id}.json`, import.meta.url), JSON.stringify({ format: 2, id, ...f, resume: resumes[id], couleurs: couleurs[id] }, bilingue, 2) + '\n');
+const ecrire = (id, f) => writeFileSync(new URL(`./fiches/${id}.json`, import.meta.url), JSON.stringify({ format: 2, id, ...f, resume: resumes[id] ?? { fr: [], en: [] }, couleurs: couleurs[id] }, bilingue, 2) + '\n');
 const points = (id, libelle) => ({ id, libelle, calcul: 'points' });
 const base = [{ type: 'premier_joueur' }, { type: 'feuille_score' }];
 const W = 'https://www.wikidata.org/wiki/', P = 'https://fr.wikipedia.org/w/index.php?oldid=';
@@ -43,6 +43,7 @@ ecrire('6-qui-prend', {
 
 q = W + 'Q17276'; a = P + '235332001';
 ecrire('7-wonders', {
+  affichage: { fr: "7 Wonders", en: "7 Wonders" }, joueurs: { min: 2, max: 7 },
   identifiants: { wikidata: 'Q17276', bgg: 68448 },
   champs: {
     nom: champ('identite', wd('7 Wonders', q), wp('7 Wonders', a)),
@@ -71,6 +72,7 @@ ecrire('7-wonders', {
 
 q = W + 'Q531592'; a = P + '242264213';
 ecrire('pandemie', {
+  affichage: { fr: "Pandémie", en: "Pandemic" }, joueurs: { min: 2, max: 4 },
   identifiants: { wikidata: 'Q531592', bgg: 30549 },
   champs: {
     nom: champ('identite', wd('Pandémie', q), wp('Pandémic', a)),
@@ -113,6 +115,7 @@ const valeursYam = id => {
 
 q = W + 'Q753747'; a = P + '241361525';
 ecrire('memoire-44', {
+  affichage: { fr: "Mémoire 44", en: "Memoir '44" }, joueurs: { min: 2, max: 2 },
   identifiants: { wikidata: 'Q753747', bgg: 10630 },
   champs: { nom: champ('identite', wd('Mémoire 44', q), wp('Mémoire 44', a)), joueurs_min: champ('pratique', wd(2, q)),
     joueurs_max: champ('pratique', wd(2, q)), duree_min: champ('pratique', wd(30, q)), age_min: champ('pratique', wd(8, q)) },
@@ -125,6 +128,7 @@ ecrire('memoire-44', {
 
 q = W + 'Q228308'; a = P + '241916865';
 ecrire('aventuriers-du-rail', {
+  affichage: { fr: "Les Aventuriers du Rail", en: "Ticket to Ride" }, joueurs: { min: 2, max: 5 },
   identifiants: { wikidata: 'Q228308', bgg: 9209 }, edition: 'jeu de base (États-Unis)',
   champs: { nom: champ('identite', wd('Les Aventuriers du Rail', q), wp('Les Aventuriers du Rail', a)),
     joueurs_min: champ('pratique', wd(2, q), wp(2, a)), joueurs_max: champ('pratique', wd(5, q), wp(5, a)),
@@ -169,6 +173,7 @@ ecrire('tarot', {
 });
 
 ecrire('catan-duel', {
+  affichage: { fr: "Catane – Le Duel", en: "Rivals for Catan" }, joueurs: { min: 2, max: 2 },
   identifiants: {}, edition: 'Catane – Le Duel (2010), à distinguer du jeu de cartes de 1996',
   champs: { nom: champ('identite', ia('Catane – Le Duel')), joueurs_min: champ('pratique', ia(2)), joueurs_max: champ('pratique', ia(2)) },
   regles: memoire,

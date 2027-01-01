@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "memoire-44",
+  "affichage": {
+    "fr": "Mémoire 44",
+    "en": "Memoir '44"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 2
+  },
   "identifiants": {
     "wikidata": "Q753747",
     "bgg": 10630
@@ -119,6 +127,10 @@
       "type": "feuille_score"
     }
   ],
+  "resume": {
+    "fr": [],
+    "en": []
+  },
   "couleurs": [
     "#297ea3",
     "#887b50",

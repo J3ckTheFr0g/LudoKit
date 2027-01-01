@@ -313,3 +313,11 @@ thead th .avatar { display: block; width: 2.1rem; height: 2.1rem; margin: .15rem
 @keyframes vic-repos { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vic-entree { from { opacity: 0; transform: scale(.6); } }
 @keyframes vic-danse { 20% { transform: rotate(-8deg) scale(1.05); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-3deg); } }
+
+/* Réglage des dés, faces à symboles et jeux masqués */
+.reglage-des label { display: flex; align-items: center; gap: .4rem; }
+.face.symbole { place-items: center; grid-template: none; padding: 4%; font-size: .68rem; font-weight: 800; color: #191b33; }
+#feter:not([hidden]) { display: block; margin: 0 auto .8rem; }
+#effacer { display: block; margin-inline: auto; }
+#masques summary { padding: .6rem 0; color: var(--doux); }
+#masques button { margin: 0 .4rem .4rem 0; }

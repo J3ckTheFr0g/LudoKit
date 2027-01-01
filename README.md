@@ -3,7 +3,7 @@
 Application personnelle et non commerciale : feuille de score et accessoires pour jeux de société,
 à partir de fiches de jeu. Sans lien avec les auteurs ni les éditeurs des jeux cités.
 
-- `app/` : application installable (Yam et Color Words), publiée par la branche `gh-pages`
+- `app/` : application installable (huit jeux avec leur feuille de score, et ceux que le joueur ajoute), publiée par la branche `gh-pages`
 - `fiches/`, `sources.json` : fiches de jeu et notes des sources (voir `FORMAT.md`)
 
 Catalogue des jeux (`app/catalogue.json`) : Wikidata (CC0) et Wikipédia en français, anglais et allemand (CC BY-SA 4.0, faits seuls). Pour un nom absent du catalogue, l’application interroge ces sources en direct, à la demande seulement (`app/enligne.js`).

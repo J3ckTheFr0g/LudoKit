@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "catan-duel",
+  "affichage": {
+    "fr": "Catane – Le Duel",
+    "en": "Rivals for Catan"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 2
+  },
   "identifiants": {},
   "edition": "Catane – Le Duel (2010), à distinguer du jeu de cartes de 1996",
   "champs": {
@@ -118,6 +126,10 @@
       "type": "feuille_score"
     }
   ],
+  "resume": {
+    "fr": [],
+    "en": []
+  },
   "couleurs": [
     "#8c2522",
     "#ac8540",

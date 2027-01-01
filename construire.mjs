@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 
 const ici = f => new URL(f, import.meta.url);
 const lire = f => readFileSync(ici(f), 'utf8');
-const fiches = Object.fromEntries(['yam', 'color-words', '6-qui-prend'].map(id => [id, JSON.parse(lire(`fiches/${id}.json`))]));
+const fiches = Object.fromEntries(['yam', 'color-words', '6-qui-prend', '7-wonders', 'aventuriers-du-rail', 'catan-duel', 'memoire-44', 'pandemie'].map(id => [id, JSON.parse(lire(`fiches/${id}.json`))]));
 writeFileSync(ici('app/fiches.js'), `// Généré par construire.mjs\nexport const fiches = ${JSON.stringify(fiches)};\n`);
 
 // La version du cache change dès qu'un fichier change

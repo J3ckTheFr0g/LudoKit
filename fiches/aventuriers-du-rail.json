@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "aventuriers-du-rail",
+  "affichage": {
+    "fr": "Les Aventuriers du Rail",
+    "en": "Ticket to Ride"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 5
+  },
   "identifiants": {
     "wikidata": "Q228308",
     "bgg": 9209
@@ -169,6 +177,10 @@
       "type": "feuille_score"
     }
   ],
+  "resume": {
+    "fr": [],
+    "en": []
+  },
   "couleurs": [
     "#b17652",
     "#2e441d",

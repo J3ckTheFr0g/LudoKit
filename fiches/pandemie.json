@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "pandemie",
+  "affichage": {
+    "fr": "Pandémie",
+    "en": "Pandemic"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 4
+  },
   "identifiants": {
     "wikidata": "Q531592",
     "bgg": 30549
@@ -212,6 +220,10 @@
       "type": "feuille_cooperative"
     }
   ],
+  "resume": {
+    "fr": [],
+    "en": []
+  },
   "couleurs": [
     "#b45744",
     "#96bbb6",

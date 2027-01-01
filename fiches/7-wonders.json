@@ -1,6 +1,14 @@
 {
   "format": 2,
   "id": "7-wonders",
+  "affichage": {
+    "fr": "7 Wonders",
+    "en": "7 Wonders"
+  },
+  "joueurs": {
+    "min": 2,
+    "max": 7
+  },
   "identifiants": {
     "wikidata": "Q17276",
     "bgg": 68448
@@ -215,6 +223,10 @@
       "type": "feuille_score"
     }
   ],
+  "resume": {
+    "fr": [],
+    "en": []
+  },
   "couleurs": [
     "#bc977c",
     "#4d97bb",
